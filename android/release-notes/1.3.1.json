@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minSupported": 0,
+  "notes": [
+    "Built and signed automatically on GitHub",
+    "This update was delivered through the new in-app updater"
+  ],
+  "notesAm": [
+    "በGitHub ላይ በራስ-ሰር ተገንብቶ የተፈረመ",
+    "ይህ ዝማኔ የደረሰው በአዲሱ የአፕ ውስጥ ማዘመኛ ነው"
+  ]
+}

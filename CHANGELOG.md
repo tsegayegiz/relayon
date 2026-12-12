@@ -2,6 +2,10 @@
 
 All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 
+## [1.3.1] - 2026-12-12
+### Changed
+- Releases are now built, tested and signed automatically by GitHub Actions
+
 ## [1.3.0] - 2026-12-12
 ### Added
 - In-app updates from GitHub Releases: an update card with what's new, a download with progress, and checksum and signature checks
@@ -31,4 +35,5 @@ All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 ### Added
 - First release: bank SMS forwarded to staff by SMS and to Telegram, offline-first with retries, duplicate protection and boot recovery
 
+[1.3.1]: https://github.com/tsegayegiz/relayon/releases/tag/v1.3.1
 [1.3.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.3.0
