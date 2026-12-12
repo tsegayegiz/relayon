@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Relayon" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/relayon_black</item>
+        <item name="android:statusBarColor">@color/relayon_black</item>
+        <item name="android:navigationBarColor">@color/relayon_black</item>
+    </style>
+
+    <style name="Theme.Relayon.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/relayon_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Relayon</item>
+    </style>
+</resources>

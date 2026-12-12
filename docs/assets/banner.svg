@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="400" rx="28" fill="#000000"/>
+  <rect width="1280" height="400" rx="28" fill="url(#grid)"/>
+  <rect width="1280" height="400" rx="28" fill="url(#glow)"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="398.5" rx="27.25" stroke="#222222" stroke-width="1.5"/>
+
+  <circle cx="640" cy="148" r="86" stroke="#FFFFFF" stroke-opacity="0.08"/>
+  <circle cx="640" cy="148" r="120" stroke="#FFFFFF" stroke-opacity="0.05"/>
+  <g transform="translate(580 88)">
+    <path d="M24 74H68L50 92" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="74" r="6" fill="#FFFFFF"/>
+    <path d="M96 46H52L70 28" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="96" cy="46" r="6" fill="#FFFFFF"/>
+  </g>
+
+  <text x="640" y="292" text-anchor="middle" fill="#FFFFFF" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-2.5">Relayon</text>
+  <text x="640" y="336" text-anchor="middle" fill="#A3A3A3" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="400">Every payment, relayed.</text>
+
+  <g font-family="'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#737373" letter-spacing="1.5">
+    <text x="48" y="360">BANK SMS</text>
+    <text x="48" y="378" fill="#10B981">● LIVE</text>
+    <text x="1232" y="360" text-anchor="end">STAFF SMS · TELEGRAM</text>
+    <text x="1232" y="378" text-anchor="end">OFFLINE-FIRST</text>
+  </g>
+</svg>

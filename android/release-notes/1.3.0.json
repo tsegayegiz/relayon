@@ -1,0 +1,12 @@
+{
+  "required": false,
+  "minSupported": 0,
+  "notes": [
+    "Relayon can now update itself: you'll see new versions right in the app",
+    "Settings → About → Check for updates"
+  ],
+  "notesAm": [
+    "Relayon አሁን ራሱን ማዘመን ይችላል፤ አዲስ ስሪቶችን በአፑ ውስጥ ያያሉ",
+    "ቅንብሮች → ስለ አፑ → አዲስ ስሪት ፈልግ"
+  ]
+}

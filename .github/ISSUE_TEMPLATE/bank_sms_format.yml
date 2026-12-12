@@ -1,0 +1,50 @@
+name: 🏦 Bank SMS format
+description: A payment message Relayon didn't read well (helps every shop using that bank)
+title: "[Bank format] "
+labels: ["bank-format"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Paste the message **exactly as it appears**, but replace **names, account numbers and phone digits with X**.
+        Keep every other word, space, symbol and line break.
+  - type: input
+    id: bank
+    attributes:
+      label: Bank or wallet
+      placeholder: e.g. Awash Bank
+    validations:
+      required: true
+  - type: input
+    id: sender
+    attributes:
+      label: Sender shown in your SMS app
+      placeholder: e.g. AwashBank
+    validations:
+      required: true
+  - type: dropdown
+    id: direction
+    attributes:
+      label: What happened
+      options:
+        - Money received (payment in)
+        - Money sent / withdrawn (money out)
+        - Not a transaction (promo, airtime, balance, code)
+    validations:
+      required: true
+  - type: input
+    id: from
+    attributes:
+      label: Where the money came from (if received)
+      placeholder: e.g. CBE → Awash, telebirr → Awash, Awash → Awash
+  - type: textarea
+    id: message
+    attributes:
+      label: The message (masked)
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: relayon
+    attributes:
+      label: What Relayon showed or sent (optional)
