@@ -1,5 +1,12 @@
 package com.relayon.app.ui.activity
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.draw.clip
 import com.relayon.app.ui.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -45,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -81,7 +89,7 @@ import com.relayon.app.ui.theme.Type
 
 private enum class Filter(val label: String) { ALL("All"), DELIVERED("Delivered"), WAITING("Waiting"), FAILED("Failed"), FLAGGED("Flagged") }
 
-private enum class Range(val label: String, val days: Int) { ALL("All", 0), TODAY("Today", 1), WEEK("7 days", 7), MONTH("30 days", 30) }
+private enum class Range(val label: String, val days: Int) { ALL("All time", 0), TODAY("Today", 1), WEEK("7 days", 7), MONTH("30 days", 30) }
 
 private fun AlertWithDeliveries.matches(query: String): Boolean {
     if (query.isBlank()) return true
@@ -93,7 +101,7 @@ private fun AlertWithDeliveries.matches(query: String): Boolean {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ActivityScreen(alerts: List<AlertWithDeliveries>, onOpenAlert: (Long) -> Unit, contentPadding: PaddingValues) {
+fun ActivityScreen(alerts: List<AlertWithDeliveries>, onOpenAlert: (Long) -> Unit, onTestPayment: () -> Unit, contentPadding: PaddingValues) {
     var filter by rememberSaveable { mutableStateOf(Filter.ALL) }
     var range by rememberSaveable { mutableStateOf(Range.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -121,16 +129,13 @@ fun ActivityScreen(alerts: List<AlertWithDeliveries>, onOpenAlert: (Long) -> Uni
         item {
             Text(tr("Activity"), style = Type.Display, color = Rc.Ink, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             SearchField(query, { query = it }, Modifier.padding(horizontal = 20.dp, vertical = 6.dp))
+            // One row: the date range is a dropdown, the status chips share a single "selected" style.
             Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 6.dp),
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Range.entries.forEach { r -> Chip(tr(r.label), selected = range == r, quiet = true) { range = r } }
-            }
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+                RangeMenu(range) { range = it }
                 Filter.entries.forEach { f ->
                     val count = when (f) {
                         Filter.FAILED -> alerts.count { it.overall == DeliveryStatus.FAILED }
@@ -142,7 +147,18 @@ fun ActivityScreen(alerts: List<AlertWithDeliveries>, onOpenAlert: (Long) -> Uni
             }
         }
         if (shown.isEmpty()) {
-            item { EmptyState(if (filter == Filter.ALL) tr("Nothing yet") else tr("Nothing here"), tr("Forwarded payments will be listed here, newest first.")) }
+            item {
+                when {
+                    alerts.isEmpty() -> EmptyState(
+                        tr("Nothing yet"), tr("Forwarded payments will be listed here, newest first."),
+                        action = tr("Send a test payment"), onAction = onTestPayment,
+                    )
+                    else -> EmptyState(
+                        tr("Nothing here"), tr("No payments match these filters."),
+                        action = tr("Show everything"), onAction = { filter = Filter.ALL; range = Range.ALL; query = "" },
+                    )
+                }
+            }
         }
         grouped.forEach { (day, items) ->
             stickyHeader(key = "h-$day") {
@@ -186,20 +202,50 @@ private fun SearchField(value: String, onChange: (String) -> Unit, modifier: Mod
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, quiet: Boolean = false, onClick: () -> Unit) {
-    val bg by animateColorAsState(
-        when { selected && quiet -> Rc.Card; selected -> Rc.Ink; else -> Rc.Bg }, label = "chip",
-    )
-    Text(
-        text,
-        style = Type.Small,
-        color = when { selected && quiet -> Rc.Ink; selected -> Rc.Bg; else -> Rc.TextSecondary },
-        modifier = Modifier
-            .background(bg, CircleShape)
-            .border(1.dp, if (selected) (if (quiet) Rc.BorderStrong else Rc.Ink) else Rc.BorderSubtle, CircleShape)
+private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
+    val bg by animateColorAsState(if (selected) Rc.Ink else Rc.Bg, label = "chip")
+    Box(
+        Modifier
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 40.dp)
+            .clip(CircleShape)
+            .background(bg)
+            .border(1.dp, if (selected) Rc.Ink else Rc.BorderSubtle, CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-    )
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = Type.Small, color = if (selected) Rc.Bg else Rc.TextSecondary)
+    }
+}
+
+@Composable
+private fun RangeMenu(range: Range, onPick: (Range) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier
+                .minimumInteractiveComponentSize()
+                .heightIn(min = 40.dp)
+                .clip(CircleShape)
+                .border(1.dp, Rc.BorderStrong, CircleShape)
+                .clickable { open = true }
+                .padding(start = 16.dp, end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(tr(range.label), style = Type.Small, color = Rc.Ink)
+            Icon(Icons.Rounded.ArrowDropDown, null, tint = Rc.Ink, modifier = Modifier.size(20.dp))
+        }
+        DropdownMenu(open, onDismissRequest = { open = false }, containerColor = Rc.Elevated) {
+            Range.entries.forEach { r ->
+                DropdownMenuItem(
+                    text = { Text(tr(r.label), style = Type.Body, color = Rc.Ink) },
+                    trailingIcon = if (r == range) ({ Icon(Icons.Rounded.Check, null, tint = Rc.Ink) }) else null,
+                    onClick = { onPick(r); open = false },
+                )
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

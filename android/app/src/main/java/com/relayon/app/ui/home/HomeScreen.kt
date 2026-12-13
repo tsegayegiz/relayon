@@ -51,6 +51,7 @@ import com.relayon.app.ui.components.RCard
 import com.relayon.app.ui.components.RelayonMark
 import com.relayon.app.ui.components.RowItem
 import com.relayon.app.ui.components.SectionLabel
+import com.relayon.app.ui.components.SmallButton
 import com.relayon.app.ui.components.StatusDot
 import com.relayon.app.ui.components.StatusPill
 import com.relayon.app.ui.theme.Rc
@@ -70,6 +71,7 @@ fun HomeScreen(
     onOpenAlert: (Long) -> Unit,
     onSeeAll: () -> Unit,
     onOpenSettings: (String) -> Unit,
+    onTestPayment: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val context = LocalContext.current
@@ -77,11 +79,17 @@ fun HomeScreen(
         if (!health.smsPermissions) add(Issue(tr("SMS permission is off. Nothing can be forwarded."), tr("Fix"), Level.DOWN) {
             context.startActivity(SystemChecks.appDetailsIntent(context))
         })
-        if (settings.recipients.isEmpty() && !settings.telegramReady) add(Issue(tr("No staff phone or Telegram group yet."), tr("Set up"), Level.DOWN) { onOpenSettings("staff") })
+        // One line per missing destination. Missing ones are "down" only when nothing at all can receive payments.
+        val nowhere = !settings.smsReady && !settings.telegramReady
+        val missing = if (nowhere) Level.DOWN else Level.WARN
+        if (!settings.smsEnabled && !settings.telegramEnabled) {
+            add(Issue(tr("Staff SMS and Telegram are both turned off."), tr("Open"), Level.DOWN) { onOpenSettings("") })
+        }
+        if (settings.smsEnabled && settings.recipients.isEmpty()) add(Issue(tr("Add a staff phone number"), tr("Add"), missing) { onOpenSettings("staff") })
+        if (settings.telegramEnabled && !settings.telegramReady) add(Issue(tr("Connect Telegram"), tr("Connect"), missing) { onOpenSettings("telegram") })
         if (!health.batteryUnrestricted) add(Issue(tr("Android may pause Relayon to save battery."), tr("Fix"), Level.WARN) {
             runCatching { context.startActivity(SystemChecks.batteryExemptionIntent(context)) }
         })
-        if (settings.telegramEnabled && !settings.telegramReady) add(Issue(tr("Telegram is not connected."), tr("Connect"), Level.WARN) { onOpenSettings("telegram") })
         if (today.failed > 0) add(Issue(trp("{n} forward(s) failed. Open Activity to retry.", today.failed, "{n} forward failed. Open Activity to retry.", "{n} forwards failed. Open Activity to retry."), tr("View"), Level.WARN, onSeeAll))
     }
     val level = when {
@@ -98,18 +106,25 @@ fun HomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { TopBar(online) }
+        item { TopBar(online, level) }
         item { Hero(level, issues.size) }
-        item { TodayCard(today) }
-        item { WeekChart(alerts) }
+        // Problems sit right under the status that points at them.
         if (issues.isNotEmpty()) item { IssuesCard(issues) }
+        item { TodayCard(today) }
+        // An empty chart is just noise; it appears with the first payment.
+        if (alerts.isNotEmpty()) item { WeekChart(alerts) }
         item { RoutesCard(settings, onOpenSettings) }
         item {
             SectionLabel(tr("Recent")) {
                 if (alerts.isNotEmpty()) Text(tr("See all"), style = Type.Small, color = Rc.TextSecondary, modifier = Modifier.clickable(onClick = onSeeAll).padding(4.dp))
             }
             if (alerts.isEmpty()) {
-                RCard { EmptyState(tr("Waiting for the first payment"), tr("Bank payment SMS will show up here. To try it now, go to Settings → Send a test payment.")) }
+                RCard {
+                    EmptyState(
+                        tr("Waiting for the first payment"), tr("Bank payment SMS will show up here. You can try it now with a fake payment."),
+                        action = tr("Send a test payment"), onAction = onTestPayment,
+                    )
+                }
             } else {
                 RCard(padding = PaddingValues(horizontal = 18.dp, vertical = 4.dp)) {
                     alerts.take(5).forEachIndexed { i, a ->
@@ -123,12 +138,17 @@ fun HomeScreen(
 }
 
 @Composable
-private fun TopBar(online: Boolean) {
+private fun TopBar(online: Boolean, level: Level) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         RelayonMark(26.dp)
         Spacer(Modifier.width(10.dp))
         Text("Relayon", style = Type.Title.copy(fontSize = Type.Title.fontSize * 1.1f), color = Rc.Ink, modifier = Modifier.weight(1f))
-        StatusPill(if (online) tr("Online") else tr("Offline · SMS only"), if (online) Rc.Ok else Rc.Warn, pulsing = online)
+        // The badge must agree with the big status below it: green only while payments really go out.
+        when {
+            level == Level.DOWN -> StatusPill(tr("Off"), Rc.Error)
+            !online -> StatusPill(tr("Offline · SMS only"), Rc.Warn)
+            else -> StatusPill(tr("Online"), Rc.Ok, pulsing = true)
+        }
     }
 }
 
@@ -192,18 +212,12 @@ private fun IssuesCard(issues: List<Issue>) {
     RCard(Modifier.animateContentSize(), padding = PaddingValues(horizontal = 18.dp, vertical = 6.dp)) {
         issues.forEachIndexed { i, issue ->
             if (i > 0) Divider()
-            Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 StatusDot(if (issue.level == Level.DOWN) Rc.Error else Rc.Warn)
                 Spacer(Modifier.width(12.dp))
                 Text(issue.text, style = Type.Small, color = Rc.Ink, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(10.dp))
-                Text(
-                    issue.action, style = Type.Small, color = Rc.Bg,
-                    modifier = Modifier
-                        .background(Rc.Ink, androidx.compose.foundation.shape.CircleShape)
-                        .clickable(onClick = issue.onFix)
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                )
+                SmallButton(issue.action, onClick = issue.onFix)
             }
         }
     }

@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minSupported": 0,
+  "notes": [
+    "Clearer Home screen: the top badge shows the real state, and anything to fix is right under it",
+    "Settings: Staff SMS and Telegram are one row each, with a warning when they are on but not set up",
+    "Easier setup: Paste button for the Telegram token, and pick staff numbers from your contacts",
+    "Bigger buttons, simpler Activity filters and labels on every tab"
+  ],
+  "notesAm": [
+    "ይበልጥ ግልጽ መነሻ ገጽ፦ ከላይ ያለው ምልክት ትክክለኛውን ሁኔታ ያሳያል፣ መስተካከል ያለበትም ወዲያው ከሥሩ ይታያል",
+    "ቅንብሮች፦ ለሰራተኛ SMS እና ቴሌግራም እያንዳንዳቸው አንድ መስመር፣ በርተው ካልተዘጋጁ ማስጠንቀቂያ ያሳያሉ",
+    "ቀላል ዝግጅት፦ ለቴሌግራም ቶከን የመለጠፊያ ቁልፍ፣ የሰራተኛ ቁጥርን ከእውቂያዎች መምረጥ",
+    "ትላልቅ ቁልፎች፣ ቀላል የእንቅስቃሴ ማጣሪያዎችና በሁሉም ትሮች ላይ ስሞች"
+  ]
+}

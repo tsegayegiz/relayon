@@ -34,6 +34,7 @@ import com.relayon.app.ui.components.RCard
 import com.relayon.app.ui.theme.Rc
 import com.relayon.app.ui.theme.Type
 import com.relayon.app.ui.tr
+import com.relayon.app.ui.trp
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -79,7 +80,7 @@ fun WeekChart(alerts: List<AlertWithDeliveries>) {
             Column(horizontalAlignment = Alignment.End) {
                 Text(pick.label, style = Type.Small, color = Rc.TextSecondary)
                 Text(
-                    Messages.money(pick.total).removeSuffix(".00") + " · " + pick.count,
+                    trp("{n} payment(s)", pick.count, "{n} payment", "{n} payments") + " · ETB " + Messages.money(pick.total).removeSuffix(".00"),
                     style = Type.MonoSmall, color = Rc.Ink,
                 )
             }

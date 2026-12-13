@@ -2,6 +2,16 @@
 
 All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 
+## [1.4.1] - 2026-12-13
+### Changed
+- Home: the top badge matches the real state (red "Off" when nothing is forwarding), problems sit right under the status, one line per missing setup step, and the empty week chart is hidden until the first payment
+- Home and Activity: empty screens have a "Send a test payment" button
+- Settings: Staff SMS and Telegram are one row each; a switch that is on but not set up shows an amber note
+- Activity: the date range is a dropdown and all status chips share one style
+- Telegram setup: Paste button for the token; step 2 stays dimmed until step 1 is done
+- Staff numbers: example number, a clear Add button and Pick from contacts
+- Bottom menu shows labels on every tab; larger buttons and chips everywhere
+
 ## [1.4.0] - 2026-12-13
 ### Added
 - End-of-day summary to staff (one SMS) and Telegram at a chosen time

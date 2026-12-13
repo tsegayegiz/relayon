@@ -113,15 +113,29 @@ fun SettingsScreen(settings: Settings, health: DeviceHealth, sims: List<SimInfo>
 
         SectionLabel(tr("Forwarding"))
         RCard(padding = PaddingValues(horizontal = 18.dp, vertical = 4.dp)) {
-            ToggleRow(Icons.Rounded.Sms, tr("Staff SMS"), tr("Forward from this phone's SIM"), settings.smsEnabled, vm::setSmsEnabled)
+            // Switch = on/off; the rest of the row opens its setup. A switch that is on but has
+            // nowhere to send says so in amber instead of looking like it works.
+            ToggleRow(
+                Icons.Rounded.Sms, tr("Staff SMS"),
+                when {
+                    !settings.smsEnabled -> tr("Off")
+                    settings.recipients.isEmpty() -> tr("No numbers yet · tap to add")
+                    else -> trp("{n} number(s)", settings.recipients.size, "{n} number", "{n} numbers") + " · " + tr("tap to change")
+                },
+                settings.smsEnabled, vm::setSmsEnabled,
+                subtitleColor = if (settings.smsEnabled && settings.recipients.isEmpty()) Rc.Warn else Rc.TextSecondary,
+                onClick = { open("staff") },
+            )
             Divider()
-            RowItem(Icons.Rounded.Sms, tr("Staff numbers"), settings.recipients.size.let { if (it == 0) tr("None yet") else trp("{n} number(s)", it, "{n} number", "{n} numbers") }, onClick = { open("staff") })
-            Divider()
-            ToggleRow(Icons.AutoMirrored.Rounded.Send, tr("Telegram"), tr("Post to the staff group"), settings.telegramEnabled, vm::setTelegramEnabled)
-            Divider()
-            RowItem(
-                Icons.AutoMirrored.Rounded.Send, tr("Telegram group"),
-                if (settings.telegramReady) settings.chatTitle.ifBlank { tr("Connected") } + " · @" + settings.botUsername else tr("Not connected"),
+            ToggleRow(
+                Icons.AutoMirrored.Rounded.Send, tr("Telegram"),
+                when {
+                    !settings.telegramEnabled -> tr("Off")
+                    settings.telegramReady -> settings.chatTitle.ifBlank { tr("Connected") } + " · @" + settings.botUsername
+                    else -> tr("Not connected · tap to connect")
+                },
+                settings.telegramEnabled, vm::setTelegramEnabled,
+                subtitleColor = if (settings.telegramEnabled && !settings.telegramReady) Rc.Warn else Rc.TextSecondary,
                 onClick = { open("telegram") },
             )
             Divider()

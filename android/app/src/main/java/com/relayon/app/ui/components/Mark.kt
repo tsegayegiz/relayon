@@ -80,7 +80,10 @@ fun PulsingMark(size: Dp, active: Boolean, ringColor: Color = Rc.Ink, modifier: 
             // Static guide rings.
             drawCircle(Rc.BorderSubtle, radius = minR, style = Stroke(1.dp.toPx()))
             drawCircle(Rc.BorderSubtle.copy(alpha = 0.6f), radius = (minR + maxR) / 2f, style = Stroke(1.dp.toPx()))
-            if (active) {
+            if (!active) {
+                // Stopped: a solid ring in the status colour, so "off" never looks like "fine".
+                drawCircle(ringColor, radius = minR, style = Stroke(2.dp.toPx()))
+            } else {
                 for (i in 0 until 3) {
                     val p = (phase + i / 3f) % 1f
                     val r = minR + (maxR - minR) * p

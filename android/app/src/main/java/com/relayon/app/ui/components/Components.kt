@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -37,6 +38,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -49,6 +51,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -215,6 +218,7 @@ fun RowItem(
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    subtitleColor: Color = Rc.TextSecondary,
     trailing: @Composable RowScope.() -> Unit = {
         if (onClick != null) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Rc.TextMuted)
     },
@@ -230,7 +234,7 @@ fun RowItem(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = Type.BodyStrong, color = Rc.Ink)
-            if (subtitle != null) Text(subtitle, style = Type.Small, color = Rc.TextSecondary)
+            if (subtitle != null) Text(subtitle, style = Type.Small, color = subtitleColor)
         }
         Spacer(Modifier.width(8.dp))
         trailing()
@@ -238,8 +242,17 @@ fun RowItem(
 }
 
 @Composable
-fun ToggleRow(icon: ImageVector, title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    RowItem(icon, title, subtitle, onClick = { onChange(!checked) }) {
+fun ToggleRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    subtitleColor: Color = Rc.TextSecondary,
+    /** When set, tapping the row opens this instead of flipping the switch. */
+    onClick: (() -> Unit)? = null,
+) {
+    RowItem(icon, title, subtitle, onClick = onClick ?: { onChange(!checked) }, subtitleColor = subtitleColor) {
         Switch(
             checked = checked,
             onCheckedChange = onChange,
@@ -271,12 +284,15 @@ fun RTextField(
     mono: Boolean = false,
     error: String? = null,
     singleLine: Boolean = true,
+    hint: String? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             label = { Text(label) },
+            trailingIcon = trailing,
             placeholder = placeholder?.let { { Text(it, color = Rc.TextMuted) } },
             singleLine = singleLine,
             isError = error != null,
@@ -296,6 +312,24 @@ fun RTextField(
             modifier = Modifier.fillMaxWidth(),
         )
         if (error != null) Text(error, style = Type.Small, color = Rc.Error, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
+        else if (hint != null) Text(hint, style = Type.Small, color = Rc.TextMuted, modifier = Modifier.padding(start = 4.dp, top = 6.dp))
+    }
+}
+
+/** Compact filled pill for inline actions ("Add", "Connect"). 44dp tall, 48dp touch area. */
+@Composable
+fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .minimumInteractiveComponentSize()
+            .heightIn(min = 44.dp)
+            .clip(CircleShape)
+            .background(Rc.Ink)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = Type.Small.copy(fontWeight = FontWeight.SemiBold), color = Rc.Bg)
     }
 }
 
@@ -311,12 +345,16 @@ fun StepBar(total: Int, current: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EmptyState(title: String, body: String, modifier: Modifier = Modifier) {
+fun EmptyState(title: String, body: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     Column(modifier.fillMaxWidth().padding(vertical = 36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         RelayonMark(44.dp, color = Rc.BorderStrong)
         Spacer(Modifier.height(16.dp))
         Text(title, style = Type.Title, color = Rc.Ink, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
         Text(body, style = Type.Small, color = Rc.TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
+        if (action != null && onAction != null) {
+            Spacer(Modifier.height(18.dp))
+            SecondaryButton(action, onClick = onAction, height = 48.dp)
+        }
     }
 }

@@ -1,5 +1,12 @@
 package com.relayon.app.ui.onboarding
 
+import android.content.Intent
+import android.provider.ContactsContract
+import androidx.compose.material.icons.rounded.Contacts
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.font.FontWeight
+import com.relayon.app.ui.components.PrimaryButton
 import com.relayon.app.ui.tr
 import com.relayon.app.ui.trf
 import com.relayon.app.core.Sims
@@ -235,34 +242,48 @@ fun StaffNumbersEditor(numbers: List<String>, onChange: (List<String>) -> Unit) 
             }
         }
         if (numbers.size < 5) {
-            Row(verticalAlignment = Alignment.Top) {
-                RTextField(
-                    value = input,
-                    onValueChange = { input = it; error = null },
-                    label = tr("Staff phone number"),
-                    placeholder = "09 11 22 33 44",
-                    keyboardType = KeyboardType.Phone,
-                    mono = true,
-                    error = error,
-                    modifier = Modifier.weight(1f),
+            fun add(raw: String) {
+                val n = normalizePhone(raw)
+                when {
+                    n == null -> { input = raw; error = tr("Enter a number like 0911223344") }
+                    n in numbers -> error = tr("Already added")
+                    else -> { onChange(numbers + n); input = ""; error = null }
+                }
+            }
+            // The system contact picker hands back only the chosen number, so no contacts permission is needed.
+            val context = LocalContext.current
+            val pickContact = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+                val uri = res.data?.data ?: return@rememberLauncherForActivityResult
+                runCatching {
+                    context.contentResolver.query(uri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) c.getString(0) else null
+                    }
+                }.getOrNull()?.let(::add)
+            }
+            RTextField(
+                value = input,
+                onValueChange = { input = it; error = null },
+                label = tr("Staff phone number"),
+                placeholder = "09 11 22 33 44",
+                keyboardType = KeyboardType.Phone,
+                mono = true,
+                error = error,
+                hint = tr("Example: 0911223344 or +251911223344"),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SecondaryButton(
+                    tr("Pick from contacts"), icon = Icons.Rounded.Contacts, modifier = Modifier.weight(1f),
+                    onClick = {
+                        runCatching {
+                            pickContact.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                        }
+                    },
                 )
-                Spacer(Modifier.width(10.dp))
-                Box(
-                    Modifier
-                        .padding(top = 8.dp)
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(if (input.isNotBlank()) Rc.Ink else Rc.Card)
-                        .clickable(enabled = input.isNotBlank()) {
-                            val n = normalizePhone(input)
-                            when {
-                                n == null -> error = tr("Enter a number like 0911223344")
-                                n in numbers -> error = tr("Already added")
-                                else -> { onChange(numbers + n); input = "" }
-                            }
-                        },
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.Add, "Add", tint = if (input.isNotBlank()) Rc.Bg else Rc.TextMuted) }
+                PrimaryButton(
+                    tr("Add"), enabled = input.isNotBlank(), icon = Icons.Rounded.Add,
+                    modifier = Modifier.weight(1f).height(52.dp),
+                    onClick = { add(input) },
+                )
             }
         }
         Text(
@@ -302,7 +323,18 @@ fun TelegramSetup(settings: Settings, vm: MainViewModel) {
                     style = Type.Small, color = Rc.TextSecondary,
                 )
                 Spacer(Modifier.height(12.dp))
-                RTextField(token, { token = it; tokenError = null }, tr("Bot token"), placeholder = "123456789:AA…", mono = true, error = tokenError)
+                val clipboard = LocalClipboardManager.current
+                RTextField(
+                    token, { token = it; tokenError = null }, tr("Bot token"), placeholder = "123456789:AA…", mono = true, error = tokenError,
+                    trailing = {
+                        Text(
+                            tr("Paste"), style = Type.Small.copy(fontWeight = FontWeight.SemiBold), color = Rc.Ink,
+                            modifier = Modifier.clip(CircleShape)
+                                .clickable { clipboard.getText()?.text?.trim()?.let { token = it; tokenError = null } }
+                                .padding(horizontal = 12.dp, vertical = 12.dp),
+                        )
+                    },
+                )
                 Spacer(Modifier.height(12.dp))
                 SecondaryButton(tr("Verify token"), loading = busy, enabled = token.isNotBlank(), onClick = {
                     scope.launch {
@@ -314,8 +346,8 @@ fun TelegramSetup(settings: Settings, vm: MainViewModel) {
                 })
             }
         }
-        // Step 2 - group
-        RCard {
+        // Step 2 - group (dimmed until the bot is connected)
+        RCard(Modifier.alpha(if (botConnected) 1f else 0.55f)) {
             StepHeader(2, tr("Choose the group"), done = settings.chatId.isNotBlank())
             Spacer(Modifier.height(10.dp))
             if (settings.chatId.isNotBlank()) {
@@ -329,7 +361,8 @@ fun TelegramSetup(settings: Settings, vm: MainViewModel) {
                 SecondaryButton(tr("Send test message"), loading = busy, onClick = { scope.launch { busy = true; vm.sendTelegramTest(); busy = false } })
             } else {
                 Text(
-                    tr("Add your bot to the private staff group, then send /relayon in that group. Come back and tap Find group."),
+                    if (botConnected) tr("Add your bot to the private staff group, then send /relayon in that group. Come back and tap Find group.")
+                    else tr("Finish step 1 first."),
                     style = Type.Small, color = Rc.TextSecondary,
                 )
                 Spacer(Modifier.height(12.dp))

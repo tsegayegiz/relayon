@@ -72,6 +72,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.draw.clip
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -175,7 +177,7 @@ private fun MainScaffold(vm: MainViewModel) {
 
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // Content scrolls underneath the floating bar, so leave room for it at the end of lists.
-    val pad = PaddingValues(bottom = if (isTopLevel) navInset + 84.dp else 0.dp)
+    val pad = PaddingValues(bottom = if (isTopLevel) navInset + 100.dp else 0.dp)
 
     Box(Modifier.fillMaxSize().background(Rc.Bg)) {
         NavHost(
@@ -198,14 +200,15 @@ private fun MainScaffold(vm: MainViewModel) {
                         settings = s, health = health, online = online, today = today, alerts = alerts,
                         onOpenAlert = { openAlert = it },
                         onSeeAll = { go(Tab.ACTIVITY) },
-                        onOpenSettings = { page -> if (s.hasPin && !unlocked) go(Tab.SETTINGS) else nav.navigate("settings/$page") },
+                        onOpenSettings = { page -> if (page.isEmpty() || (s.hasPin && !unlocked)) go(Tab.SETTINGS) else nav.navigate("settings/$page") },
+                        onTestPayment = vm::sendTestPayment,
                         contentPadding = pad,
                     )
                 }
             }
             composable(Tab.ACTIVITY.route) {
                 Column(Modifier.fillMaxSize().statusBarsPadding()) {
-                    ActivityScreen(alerts, onOpenAlert = { openAlert = it }, contentPadding = pad)
+                    ActivityScreen(alerts, onOpenAlert = { openAlert = it }, onTestPayment = vm::sendTestPayment, contentPadding = pad)
                 }
             }
             composable(Tab.SETTINGS.route) {
@@ -337,22 +340,25 @@ private fun BottomBar(current: String, onSelect: (Tab) -> Unit) {
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            // Every tab keeps its label, so nobody has to guess what an icon means.
             Tab.entries.forEach { tab ->
                 val selected = current == tab.route
-                Row(
+                Column(
                     Modifier
+                        .width(88.dp)
+                        .clip(CircleShape)
                         .background(if (selected) Rc.Ink else Rc.Elevated.copy(alpha = 0f), CircleShape)
                         .clickable(remember { MutableInteractionSource() }, indication = null) { onSelect(tab) }
-                        .padding(horizontal = if (selected) 18.dp else 16.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(tab.icon, tr(tab.label), tint = if (selected) Rc.Bg else Rc.TextSecondary, modifier = Modifier.size(20.dp))
-                    AnimatedVisibility(selected) {
-                        Row {
-                            Spacer(Modifier.size(8.dp))
-                            Text(tr(tab.label), style = Type.Small.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold), color = Rc.Bg)
-                        }
-                    }
+                    Icon(tab.icon, null, tint = if (selected) Rc.Bg else Rc.TextSecondary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        tr(tab.label), maxLines = 1,
+                        style = Type.Small.copy(fontSize = 12.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
+                        color = if (selected) Rc.Bg else Rc.TextSecondary,
+                    )
                 }
             }
         }

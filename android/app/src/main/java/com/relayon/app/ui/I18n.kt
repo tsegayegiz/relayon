@@ -282,4 +282,23 @@ private val AM: Map<String, String> = mapOf(
     "Update now" to "አሁን አዘምን",
     "{mb} MB download" to "{mb} MB ማውረድ",
     "Updated to Relayon {v}" to "ወደ Relayon {v} ተዘምኗል",
+    // 1.4.1 design review
+    "Staff SMS and Telegram are both turned off." to "ለሰራተኛ SMS እና ቴሌግራም ሁለቱም ጠፍተዋል።",
+    "Open" to "ክፈት",
+    "Add a staff phone number" to "የሰራተኛ ስልክ ቁጥር ያስገቡ",
+    "Add" to "ጨምር",
+    "Connect Telegram" to "ቴሌግራምን ያገናኙ",
+    "Bank payment SMS will show up here. You can try it now with a fake payment." to "የባንክ ክፍያ SMS እዚህ ይታያል። አሁን በሙከራ ክፍያ መሞከር ይችላሉ።",
+    "{n} payment(s)" to "{n} ክፍያ",
+    "All time" to "ሁሉም ጊዜ",
+    "No payments match these filters." to "ከእነዚህ ማጣሪያዎች ጋር የሚስማማ ክፍያ የለም።",
+    "Show everything" to "ሁሉንም አሳይ",
+    "No numbers yet · tap to add" to "እስካሁን ቁጥር የለም · ለማስገባት ይንኩ",
+    "tap to change" to "ለመቀየር ይንኩ",
+    "Not connected · tap to connect" to "አልተገናኘም · ለማገናኘት ይንኩ",
+    "Example: 0911223344 or +251911223344" to "ምሳሌ፦ 0911223344 ወይም +251911223344",
+    "Pick from contacts" to "ከእውቂያዎች ምረጥ",
+    "Paste" to "ለጥፍ",
+    "Finish step 1 first." to "መጀመሪያ ደረጃ 1ን ይጨርሱ።",
 )
+
