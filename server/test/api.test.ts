@@ -1,0 +1,119 @@
+import type { FastifyInstance } from 'fastify';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildApp } from '../src/app.js';
+import { loadConfig } from '../src/config.js';
+import { type Sql, connect, migrate } from '../src/db.js';
+
+// Needs a real Postgres (GitHub Actions provides one). Skipped when DATABASE_URL isn't set.
+const url = process.env.DATABASE_URL;
+
+describe.skipIf(!url)('gateway flow', () => {
+  let app: FastifyInstance;
+  let sql: Sql;
+  let cookie = '';
+
+  beforeAll(async () => {
+    sql = connect(url!);
+    await sql`drop schema public cascade`;
+    await sql`create schema public`;
+    await migrate(sql);
+    app = await buildApp(loadConfig({ ...process.env, NODE_ENV: 'test', ADMIN_EMAILS: 'admin@relayon.et' }), sql);
+    await app.ready();
+  });
+
+  afterAll(async () => {
+    await app?.close();
+    await sql?.end();
+  });
+
+  const call = (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, headers: Record<string, string> = {}) =>
+    app.inject({ method, url: path, payload: body as never, headers: { cookie, ...headers } });
+
+  it('signs up and logs in', async () => {
+    const res = await call('POST', '/api/auth/signup', { businessName: 'Selam Salon', email: 'Owner@Salon.et', password: 'very-secret-1' });
+    expect(res.statusCode).toBe(201);
+    cookie = String(res.headers['set-cookie']).split(';')[0]!;
+    const me = await call('GET', '/api/auth/me');
+    expect(me.json().user.email).toBe('owner@salon.et');
+    const dup = await call('POST', '/api/auth/signup', { businessName: 'X', email: 'owner@salon.et', password: 'another-pass' });
+    expect(dup.statusCode).toBe(409);
+    const bad = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'owner@salon.et', password: 'wrong-pass' } });
+    expect(bad.statusCode).toBe(401);
+  });
+
+  let deviceToken = '';
+  let apiKey = '';
+
+  it('links a phone with a pairing code', async () => {
+    const p = await call('POST', '/api/devices/pairing');
+    expect(p.statusCode).toBe(200);
+    const { code, qr } = p.json();
+    expect(qr).toContain(code);
+    const pair = await app.inject({ method: 'POST', url: '/device/v1/pair', payload: { code, name: 'Front desk phone' } });
+    expect(pair.statusCode).toBe(200);
+    deviceToken = pair.json().token;
+    const again = await app.inject({ method: 'POST', url: '/device/v1/pair', payload: { code, name: 'Second' } });
+    expect(again.statusCode).toBe(400); // one use only
+    const second = await call('POST', '/api/devices/pairing');
+    expect(second.statusCode).toBe(402); // trial plan: one phone
+  });
+
+  it('sends through the public API and the phone picks it up', async () => {
+    const k = await call('POST', '/api/keys', { name: 'Booking system' });
+    apiKey = k.json().key;
+    expect(apiKey).toMatch(/^rly_/);
+
+    const auth = { authorization: `Bearer ${apiKey}` };
+    const send = await app.inject({ method: 'POST', url: '/v1/messages', headers: auth, payload: { to: '0911223344', text: 'Your booking is tomorrow at 10:00', idempotencyKey: 'booking-42' } });
+    expect(send.statusCode).toBe(202);
+    const msg = send.json().data[0];
+    expect(msg.to).toBe('+251911223344');
+
+    const repeat = await app.inject({ method: 'POST', url: '/v1/messages', headers: auth, payload: { to: '0911223344', text: 'Your booking is tomorrow at 10:00', idempotencyKey: 'booking-42' } });
+    expect(repeat.json().data[0].id).toBe(msg.id); // same message, not sent twice
+
+    const dev = { authorization: `Bearer ${deviceToken}` };
+    const pull = await app.inject({ method: 'POST', url: '/device/v1/events', headers: dev, payload: { events: [{ t: 'hello', appVersion: '1.5.0', battery: 80 }] } });
+    const jobs = pull.json().replies[0].jobs;
+    // The send time may be moved to 08:00 if the test runs in quiet hours; within 24 h it is still handed over.
+    expect(jobs.map((j: { id: string }) => j.id)).toContain(msg.id);
+
+    await app.inject({ method: 'POST', url: '/device/v1/events', headers: dev, payload: { events: [{ t: 'status', id: msg.id, status: 'sent' }] } });
+    const status = await app.inject({ method: 'GET', url: `/v1/messages/${msg.id}`, headers: auth });
+    expect(status.json().data.status).toBe('sent');
+  });
+
+  it('honours STOP replies', async () => {
+    const dev = { authorization: `Bearer ${deviceToken}` };
+    await app.inject({ method: 'POST', url: '/device/v1/events', headers: dev, payload: { events: [{ t: 'inbound', from: '0911223344', body: 'STOP' }] } });
+    const auth = { authorization: `Bearer ${apiKey}` };
+    const send = await app.inject({ method: 'POST', url: '/v1/messages', headers: auth, payload: { to: '+251911223344', text: 'Promo' } });
+    expect(send.json().data[0].status).toBe('blocked');
+  });
+
+  it('enforces the monthly quota', async () => {
+    const auth = { authorization: `Bearer ${apiKey}` };
+    const many = Array.from({ length: 100 }, (_, i) => `09110000${String(i).padStart(2, '0')}`);
+    const res = await app.inject({ method: 'POST', url: '/v1/messages', headers: auth, payload: { to: many, text: 'Hello' } });
+    expect(res.statusCode).toBe(402);
+    expect(res.json().error.code).toBe('quota_exceeded');
+  });
+
+  it('rejects bad keys and unlinked phones', async () => {
+    const res = await app.inject({ method: 'GET', url: '/v1/account', headers: { authorization: 'Bearer rly_nope' } });
+    expect(res.statusCode).toBe(401);
+    const devices = (await call('GET', '/api/devices')).json();
+    await call('DELETE', `/api/devices/${devices[0].id}`);
+    const after = await app.inject({ method: 'POST', url: '/device/v1/events', headers: { authorization: `Bearer ${deviceToken}` }, payload: { events: [{ t: 'pull' }] } });
+    expect(after.statusCode).toBe(401);
+  });
+
+  it('keeps accounts apart and protects admin pages', async () => {
+    const other = await app.inject({ method: 'POST', url: '/api/auth/signup', payload: { businessName: 'Other Shop', email: 'other@shop.et', password: 'other-secret-1' } });
+    const otherCookie = String(other.headers['set-cookie']).split(';')[0]!;
+    const list = await app.inject({ method: 'GET', url: '/api/messages', headers: { cookie: otherCookie } });
+    expect(list.json().total).toBe(0);
+    const admin = await app.inject({ method: 'GET', url: '/api/admin/accounts', headers: { cookie: otherCookie } });
+    expect(admin.statusCode).toBe(403);
+  });
+});
