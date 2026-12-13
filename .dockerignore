@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+android
+docs
+*.apk
+.git
+.github
+server/.env

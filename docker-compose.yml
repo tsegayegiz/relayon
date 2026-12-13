@@ -1,0 +1,39 @@
+# Relayon gateway for Dokploy (or any Docker host): the app plus its own Postgres.
+# Secrets come from the environment (set them in Dokploy), never from this file.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://relayon:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/relayon
+      PUBLIC_URL: ${PUBLIC_URL:-https://relayon.et}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      PAYMENT_VERIFY_URL: ${PAYMENT_VERIFY_URL:-}
+      PAYMENT_VERIFY_KEY: ${PAYMENT_VERIFY_KEY:-}
+      TELEBIRR_RECEIVER_PHONE: ${TELEBIRR_RECEIVER_PHONE:-}
+      TELEBIRR_RECEIVER_NAME: ${TELEBIRR_RECEIVER_NAME:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8080"
+    mem_limit: 384m
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: relayon
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: relayon
+    volumes:
+      - relayon-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relayon"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 256m
+
+volumes:
+  relayon-db:
