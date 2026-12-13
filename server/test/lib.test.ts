@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../src/config.js';
+import { checkReceipt, extractReference } from '../src/services/billing.js';
 import { isOptOut, normalizePhone, renderTemplate, smsSegments } from '../src/lib/sms.js';
 import { addDays, addisHour, outsideQuietHours, parseDateField } from '../src/lib/time.js';
 
@@ -66,5 +68,34 @@ describe('time', () => {
     expect(parseDateField('2026-1-5')).toBe('2026-01-05');
     expect(parseDateField('soon')).toBeNull();
     expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+  });
+});
+
+
+describe('telebirr subscription payments', () => {
+  const config = loadConfig({ DATABASE_URL: 'x', TELEBIRR_RECEIVER_PHONE: '0911220101', TELEBIRR_RECEIVER_NAME: 'Biruk Getye' });
+  const now = new Date('2026-12-05T14:00:00Z');
+  const receipt = {
+    receiptNo: 'DL585VLFJC', creditedPartyName: 'BIRUK GETYE BENBERU', creditedPartyAccountNo: '2519****0101',
+    transactionStatus: 'Completed', paymentDate: '05-12-2026 16:45:12', settledAmount: '300 Birr',
+  };
+
+  it('finds the transaction ID in what people paste', () => {
+    expect(extractReference('dl585vlfjc')).toBe('DL585VLFJC');
+    expect(extractReference('… Your transaction number is DJJ928K0V3. Your current …')).toBe('DJJ928K0V3');
+    expect(extractReference('https://transactioninfo.ethiotelecom.et/receipt/DL585VLFJC')).toBe('DL585VLFJC');
+    expect(extractReference('call me on 0911060101')).toBeNull();
+  });
+
+  it('accepts a correct payment', () => {
+    expect(checkReceipt(config, 'DL585VLFJC', receipt, 'starter', 1, now)).toBeNull();
+  });
+
+  it('refuses wrong receiver, low amount, old or other transactions', () => {
+    expect(checkReceipt(config, 'DL585VLFJC', { ...receipt, creditedPartyAccountNo: '2519****9999' }, 'starter', 1, now)).toMatch(/different number/);
+    expect(checkReceipt(config, 'DL585VLFJC', receipt, 'starter', 3, now)).toMatch(/too low/);
+    expect(checkReceipt(config, 'DL585VLFJC', { ...receipt, paymentDate: '01-12-2026 10:00:00' }, 'starter', 1, now)).toMatch(/older than 24 hours/);
+    expect(checkReceipt(config, 'DJJ928K0V3', receipt, 'starter', 1, now)).toMatch(/different transaction/);
+    expect(checkReceipt(config, 'DL585VLFJC', { ...receipt, transactionStatus: 'Pending' }, 'starter', 1, now)).toMatch(/not completed/);
   });
 });

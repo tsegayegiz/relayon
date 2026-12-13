@@ -13,6 +13,8 @@ import { DeviceHub } from './device/hub.js';
 import deviceRoutes from './device/routes.js';
 import { ApiError } from './lib/errors.js';
 import accountRoutes from './routes/account.js';
+import billingRoutes from './routes/billing.js';
+import { Billing } from './services/billing.js';
 import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import automationRoutes from './routes/automations.js';
@@ -25,6 +27,7 @@ declare module 'fastify' {
   interface FastifyInstance {
     sql: Sql;
     hub: DeviceHub;
+    billing: Billing;
     config: Config;
   }
 }
@@ -42,6 +45,7 @@ export async function buildApp(config: Config, sql: Sql): Promise<FastifyInstanc
   app.decorate('sql', sql);
   app.decorate('config', config);
   app.decorate('hub', new DeviceHub(sql, app.log));
+  app.decorate('billing', new Billing(sql, config, app.log));
 
   await app.register(helmet, {
     contentSecurityPolicy: {
@@ -82,6 +86,7 @@ export async function buildApp(config: Config, sql: Sql): Promise<FastifyInstanc
   await app.register(contactRoutes);
   await app.register(messageRoutes);
   await app.register(automationRoutes);
+  await app.register(billingRoutes);
   await app.register(adminRoutes);
   await app.register(v1Routes);
   await app.register(deviceRoutes);

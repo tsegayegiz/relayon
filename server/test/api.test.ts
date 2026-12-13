@@ -35,7 +35,7 @@ describe.skipIf(!url)('gateway flow', () => {
     cookie = String(res.headers['set-cookie']).split(';')[0]!;
     const me = await call('GET', '/api/auth/me');
     expect(me.json().user.email).toBe('owner@salon.et');
-    const dup = await call('POST', '/api/auth/signup', { businessName: 'X', email: 'owner@salon.et', password: 'another-pass' });
+    const dup = await call('POST', '/api/auth/signup', { businessName: 'Another', email: 'owner@salon.et', password: 'another-pass' });
     expect(dup.statusCode).toBe(409);
     const bad = await app.inject({ method: 'POST', url: '/api/auth/login', payload: { email: 'owner@salon.et', password: 'wrong-pass' } });
     expect(bad.statusCode).toBe(401);

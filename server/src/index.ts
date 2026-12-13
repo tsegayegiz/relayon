@@ -18,6 +18,7 @@ function every(ms: number, name: string, job: () => Promise<unknown>) {
 }
 
 every(60_000, 'requeue', () => app.hub.requeueStale());
+every(20_000, 'payments', () => app.billing.retryWaiting());
 every(5 * 60_000, 'automations', () => runAutomations(sql, app.hub, app.log));
 every(6 * 60 * 60_000, 'cleanup', async () => {
   // History older than 90 days is removed; expired sessions and pairing codes too.
