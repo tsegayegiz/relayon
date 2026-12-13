@@ -150,6 +150,30 @@ class SmsParserTest {
         debit("Kabajamoo maamilaa, gaafa 06/11/26 14:57, lakkoofsa nagahee DK691U9D1R1tiin qarshii 200.00Br., 000005 - ATM irraa baastaniirtu. Galatoomaa!")
     }
 
+    // Real messages from the first shop's phone (names kept as given, account digits already masked)
+
+    @Test fun awashCredited() {
+        val p = credit(
+            "Dear Customer, ETB 3,000 has been credited to your account from Tsegahun Assefa on : 2026-12-07 10:23:48  with Txn ID: 261207102315176 . " +
+                "Your available balance is now ETB 43,780.07. Receipt  Link: https://awashpay.awashbank.com:8225/-2KL8VWJU08-6RQ30K. Contact center  8980. " +
+                "Help us do better – Please take our mini survey: https://shorturl.at/WISQB \n\n" +
+                "Alert: Awash Bank will never ask for your PIN, password, or OTP. Do not share your confidential information with anyone.",
+        )
+        assertEquals("3,000.00", p.amount)
+        assertEquals("Tsegahun Assefa", p.payer)
+        assertEquals("261207102315176", p.reference)
+    }
+
+    @Test fun dashenCredited() {
+        val p = credit(
+            "Dear Customer, your account '5484******011' is credited with ETB 225.00 on 15/05/2026 at 03:02:14 PM. Your current balance is ETB 225.00.\n" +
+                "Dashen Bank - Always one step ahead!.\n Feedback: https://forms.gle/VUEBDtQu2WFg8VBJ9",
+        )
+        assertEquals("225.00", p.amount)
+        assertEquals("011", p.account)
+        assertNull(p.payer)
+    }
+
     @Test fun promotionWithoutAmountIsIgnored() = ignored("Awash Bank: Open a savings account today and enjoy great benefits!")
 
     // --- Senders -----------------------------------------------------------------------------
@@ -166,6 +190,20 @@ class SmsParserTest {
     }
 
     // --- Staff SMS ---------------------------------------------------------------------------
+
+    @Test fun dailySummaryIsOnePlainSms() {
+        val banks = listOf("Commercial Bank of Ethiopia", "telebirr", "Awash Bank", "Dashen Bank", "Hibret Bank", "Bank of Abyssinia", "M-Pesa", "CBE Birr")
+        val payments = (1..40).map { i ->
+            AlertEntity(
+                sender = "x", bankName = banks[i % banks.size], body = "", kind = AlertKind.CREDIT, amount = "${i * 250}.00",
+                payer = null, reference = null, receivedAt = 1_765_000_000_000, subscriptionId = -1, fingerprint = "$i",
+            )
+        }
+        val text = Messages.dailySummarySms(1_765_000_000_000, payments)
+        assertTrue("too long (${text.length}): $text", text.length <= 160)
+        assertTrue(text.contains("40 payments"))
+        assertTrue(Messages.dailySummarySms(1_765_000_000_000, emptyList()).contains("no payments"))
+    }
 
     @Test fun staffSmsIsOnePlainSms() {
         val long = AlertEntity(

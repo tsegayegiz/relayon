@@ -262,6 +262,8 @@ private val AM: Map<String, String> = mapOf(
     "Only a warning on this phone. Never forwarded" to "በዚህ ስልክ ላይ ማስጠንቀቂያ ብቻ። በፍጹም አይተላለፍም",
     "What staff receive" to "ሰራተኞች የሚቀበሉት",
     "About" to "ስለ አፑ",
+    "End-of-day summary" to "የቀኑ መጨረሻ ማጠቃለያ",
+    "Payments and total, by SMS to staff and in Telegram" to "ክፍያዎችና ድምር፣ ለሰራተኞች በSMS እና በቴሌግራም",
     "Check for updates" to "አዲስ ስሪት ፈልግ",
     "Relayon is up to date" to "Relayon የቅርብ ጊዜው ስሪት ነው",
     "Couldn't check for updates. Check the internet and try again." to "አዲስ ስሪት መፈለግ አልተቻለም። ኢንተርኔቱን አረጋግጠው እንደገና ይሞክሩ።",

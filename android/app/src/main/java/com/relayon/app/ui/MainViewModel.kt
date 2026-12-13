@@ -139,6 +139,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun markVersionSeen() = viewModelScope.launch { repo.setLastSeenVersion(com.relayon.app.BuildConfig.VERSION_CODE) }
 
+    fun setDailySummary(v: Boolean) = viewModelScope.launch { repo.setDailySummary(v) }
+    fun setSummaryHour(v: Int) = viewModelScope.launch {
+        repo.setSummaryHour(v)
+        // A new time takes effect today, even if today's summary already went out at the old time.
+        repo.setLastSummaryDay("")
+    }
+
     fun setSmsSummary(v: Boolean) = viewModelScope.launch { repo.setSmsSummary(v) }
     fun setSendSim(id: Int) = viewModelScope.launch { repo.setSendSimId(id) }
     fun setWatchSim(id: Int) = viewModelScope.launch { repo.setWatchSimId(id) }

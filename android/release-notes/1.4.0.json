@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minSupported": 0,
+  "notes": [
+    "Awash and Dashen messages are now read fully: payer name, Txn ID and account digits",
+    "New end-of-day summary to staff by SMS and in Telegram (Settings, Reliability)",
+    "Choose the summary time: 6 to 10 PM"
+  ],
+  "notesAm": [
+    "የአዋሽና የዳሽን መልዕክቶች አሁን ሙሉ በሙሉ ይነበባሉ፦ የከፋይ ስም፣ Txn ID እና የሂሳብ ቁጥር",
+    "አዲስ የቀኑ መጨረሻ ማጠቃለያ ለሰራተኞች በSMS እና በቴሌግራም (ቅንብሮች፣ አስተማማኝነት)",
+    "የማጠቃለያ ሰዓት ይምረጡ፦ ከ12 እስከ 4 ሰዓት ማታ"
+  ]
+}

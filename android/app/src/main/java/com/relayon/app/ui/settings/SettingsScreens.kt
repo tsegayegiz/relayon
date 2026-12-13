@@ -7,6 +7,7 @@ import com.relayon.app.core.SimInfo
 import com.relayon.app.core.Sims
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.SimCard
+import androidx.compose.material.icons.rounded.Summarize
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.automirrored.rounded.ShortText
@@ -163,6 +164,28 @@ fun SettingsScreen(settings: Settings, health: DeviceHealth, sims: List<SimInfo>
         RCard(padding = PaddingValues(horizontal = 18.dp, vertical = 4.dp)) {
             RowItem(Icons.Rounded.BatteryChargingFull, tr("Permissions & battery"), if (health.smsPermissions && health.batteryUnrestricted) tr("All good") else tr("Needs attention"), onClick = { open("system") }) {
                 StatusDot(if (health.smsPermissions && health.batteryUnrestricted) Rc.Ok else Rc.Warn)
+            }
+            Divider()
+            ToggleRow(
+                Icons.Rounded.Summarize, tr("End-of-day summary"),
+                tr("Payments and total, by SMS to staff and in Telegram"),
+                settings.dailySummary, vm::setDailySummary,
+            )
+            if (settings.dailySummary) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 54.dp, bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    listOf(18, 19, 20, 21, 22).forEach { h ->
+                        val on = settings.summaryHour == h
+                        Text(
+                            if (h > 12) "${h - 12} PM" else "$h AM",
+                            style = Type.Small, color = if (on) Rc.Bg else Rc.TextSecondary,
+                            modifier = Modifier.clip(CircleShape).background(if (on) Rc.Ink else Rc.Card)
+                                .clickable { vm.setSummaryHour(h) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                        )
+                    }
+                }
             }
             Divider()
             ToggleRow(Icons.Rounded.FavoriteBorder, tr("Daily check-in"), tr("A morning “Relayon is running” post in Telegram"), settings.heartbeatEnabled, vm::setHeartbeat)

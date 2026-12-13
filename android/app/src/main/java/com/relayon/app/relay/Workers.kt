@@ -80,7 +80,28 @@ class SweepWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
             val text = Messages.heartbeat(count, total, app.db.alerts().pendingCount(), batteryPercent())
             if (TelegramApi.send(s.botToken, s.chatId, text) == TgResult.Ok) app.settings.setLastHeartbeatDay(today)
         }
+        if (s.dailySummary && s.lastSummaryDay != today && now.get(Calendar.HOUR_OF_DAY) >= s.summaryHour) {
+            sendDailySummary(app, s, today)
+        }
         return Result.success()
+    }
+
+    /** End-of-day summary: one SMS to each staff number and a Telegram post. Sent once per day. */
+    private suspend fun sendDailySummary(app: RelayonApp, s: com.relayon.app.data.Settings, today: String) {
+        val start = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val payments = app.db.alerts().creditsSince(start)
+        val now = System.currentTimeMillis()
+        if (s.smsEnabled && s.recipients.isNotEmpty()) {
+            val text = Messages.dailySummarySms(now, payments)
+            val sim = SmsDispatcher.pickSim(applicationContext, s.sendSimId, -1)
+            s.recipients.forEach { to ->
+                runCatching { SmsDispatcher.manager(applicationContext, sim).sendTextMessage(to, null, text, null, null) }
+            }
+        }
+        if (s.telegramReady) TelegramApi.send(s.botToken, s.chatId, Messages.dailySummaryTelegram(now, payments))
+        app.settings.setLastSummaryDay(today)
     }
 
     private fun batteryPercent(): Int? {

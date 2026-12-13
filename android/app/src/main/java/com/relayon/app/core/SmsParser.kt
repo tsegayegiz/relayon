@@ -73,6 +73,8 @@ object SmsParser {
 
     private val refPatterns = listOf(
         Regex("transaction number(?: is)?\\s*[:\\-]?\\s*([A-Z0-9]{8,})", I),
+        // Awash: "with Txn ID: 261207102315176" (long all-digit IDs are real references here)
+        Regex("\\b(?:Txn|Transaction)\\s*ID\\s*[:\\-]?\\s*([A-Z0-9]{6,})", I),
         Regex("Transaction Reference no\\.?\\s*([A-Z0-9]{6,})", I),
         Regex("\\bRef(?:erence)?\\.?\\s*(?:No\\.?|Number|#)?\\s*[:\\-]?\\s*([A-Z0-9]{6,})", I),
         Regex("\\b(FT[0-9]{5}[A-Z0-9]{5})"),
@@ -81,13 +83,15 @@ object SmsParser {
         Regex("lakkoofsa\\s+nagahee\\s+([A-Za-z0-9]{6,}?)(?:tiin|\\b)", I),
         Regex("መለያ ቁጥር\\s*([A-Za-z0-9]{6,})"),
     )
-    // "from NAME(2519****0217)", "from Elias Y., on …", "from Tsega A. ,Remarks", "made by NAME through …"
+    // "from NAME(2519****0217)", "from Elias Y., on …", "from Tsega A. ,Remarks", "made by NAME through …",
+    // Awash "from Tsegahun Assefa on : 2026-12-07"
     private val payerFrom = Regex(
-        "\\bfrom\\s+([\\p{L}][\\p{L} .'-]{1,40}?)\\s*(?=\\(|,|\\bon\\s+\\d|\\bthrough\\b|\\bvia\\b|\\.\\s|\\.?$|\\s{2})", I,
+        "\\bfrom\\s+([\\p{L}][\\p{L} .'-]{1,40}?)\\s*(?=\\(|,|\\bon\\s*:?\\s*\\d|\\bthrough\\b|\\bvia\\b|\\.\\s|\\.?$|\\s{2})", I,
     )
     private val payerMadeBy = Regex("\\bmade by\\s+([\\p{L}][\\p{L} .'-]{1,40}?)\\s+(?:through|via|on)\\b", I)
     private val phone = Regex("\\(\\s*((?:\\+?251|0)[0-9*]{6,12})\\s*\\)")
-    private val account = Regex("\\b(?:account|acc(?:t)?\\.?|A/C)\\s*(?:No\\.?\\s*:?\\s*)?([0-9]+\\*+[0-9]+)", I)
+    // "Account 1****2468", "account 474041*******013", Dashen "account '5484******011'"
+    private val account = Regex("\\b(?:account|acc(?:t)?\\.?|A/C)\\s*(?:No\\.?\\s*:?\\s*)?['\"‘’]?([0-9]+\\*+[0-9]+)", I)
 
     private val moneyFmt = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.US))
 
@@ -128,7 +132,6 @@ object SmsParser {
 
         val reference = refPatterns.firstNotNullOfOrNull { it.find(text)?.groupValues?.get(1) }
             ?.removeSuffix("tiin")?.uppercase()
-            ?.takeUnless { it.all { c -> c.isDigit() } && it.length > 12 } // a bare long number is an account, not a ref
 
         var payer: String? = null
         var payerPhone: String? = null

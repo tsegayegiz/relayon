@@ -107,6 +107,46 @@ object Messages {
         append(" · Relayon</i>")
     }
 
+    /**
+     * End-of-day summary as one plain SMS, for example:
+     * Relayon - Daily summary / 12 Dec: 14 payments / Total: 21,300.00 ETB / CBE 9, telebirr 5 / Largest: 5,000.00 ETB
+     */
+    fun dailySummarySms(dayMs: Long, payments: List<AlertEntity>): String {
+        val day = SimpleDateFormat("dd MMM", Locale.US).format(Date(dayMs))
+        if (payments.isEmpty()) return "Relayon - Daily summary\n$day: no payments received today."
+        val values = payments.map { com.relayon.app.core.SmsParser.amountValue(it.amount) }
+        val byBank = payments.groupingBy { BankCatalog.shortName(it.bankName) }.eachCount()
+            .entries.sortedByDescending { it.value }.joinToString(", ") { "${it.key} ${it.value}" }
+        val lines = mutableListOf(
+            "Relayon - Daily summary",
+            "$day: ${payments.size} payment" + (if (payments.size == 1) "" else "s"),
+            "Total: ${money(values.sum())} ETB",
+            byBank,
+            "Largest: ${money(values.max())} ETB",
+        )
+        var text = lines.joinToString("\n")
+        // Many banks in one day can make the bank line long; drop it rather than send two SMS.
+        if (text.length > 160) text = (lines - byBank).joinToString("\n")
+        return text.take(160)
+    }
+
+    fun dailySummaryTelegram(dayMs: Long, payments: List<AlertEntity>): String = buildString {
+        val day = SimpleDateFormat("EEE d MMM", Locale.US).format(Date(dayMs))
+        append("📊 <b>Daily summary</b> · ").append(day).append('\n')
+        if (payments.isEmpty()) {
+            append("No payments received today.")
+            return@buildString
+        }
+        val values = payments.map { com.relayon.app.core.SmsParser.amountValue(it.amount) }
+        append("<b>").append(payments.size).append("</b> payment").append(if (payments.size == 1) "" else "s")
+        append(" · <b>ETB ").append(money(values.sum())).append("</b>\n\n")
+        payments.groupBy { BankCatalog.shortName(it.bankName) }.entries.sortedByDescending { it.value.size }.forEach { (bank, list) ->
+            append("🏦 ").append(escape(bank)).append(": ").append(list.size)
+            append(" · ETB ").append(money(list.sumOf { com.relayon.app.core.SmsParser.amountValue(it.amount) })).append('\n')
+        }
+        append("\nLargest: ETB ").append(money(values.max()))
+    }
+
     fun heartbeat(payments: Int, total: Double, pending: Int, battery: Int?): String = buildString {
         append("✅ <b>Relayon is running</b>\n")
         append("Today so far: <b>").append(payments).append("</b> payment").append(if (payments == 1) "" else "s")

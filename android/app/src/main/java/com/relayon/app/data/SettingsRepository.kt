@@ -45,6 +45,10 @@ data class Settings(
     val watchSimId: Int = -1,
     /** Version the owner last opened, to show "Updated to …" once after an update. */
     val lastSeenVersion: Int = 0,
+    /** End-of-day summary to staff (SMS) and Telegram at [summaryHour]:00. */
+    val dailySummary: Boolean = true,
+    val summaryHour: Int = 21,
+    val lastSummaryDay: String = "",
 ) {
     val telegramReady get() = telegramEnabled && botToken.isNotBlank() && chatId.isNotBlank()
     val smsReady get() = smsEnabled && recipients.isNotEmpty()
@@ -77,6 +81,9 @@ class SettingsRepository(private val context: Context) {
         val dayMode = booleanPreferencesKey("day_mode")
         val watchSimId = intPreferencesKey("watch_sim_id")
         val lastSeenVersion = intPreferencesKey("last_seen_version")
+        val dailySummary = booleanPreferencesKey("daily_summary")
+        val summaryHour = intPreferencesKey("summary_hour")
+        val lastSummaryDay = stringPreferencesKey("last_summary_day")
     }
 
     val settings: Flow<Settings> = context.store.data.map { p ->
@@ -102,6 +109,9 @@ class SettingsRepository(private val context: Context) {
             dayMode = p[K.dayMode] ?: false,
             watchSimId = p[K.watchSimId] ?: -1,
             lastSeenVersion = p[K.lastSeenVersion] ?: 0,
+            dailySummary = p[K.dailySummary] ?: true,
+            summaryHour = p[K.summaryHour] ?: 21,
+            lastSummaryDay = p[K.lastSummaryDay] ?: "",
         )
     }
 
@@ -119,6 +129,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSmsSummary(v: Boolean) = context.store.edit { it[K.smsSummary] = v }
     suspend fun setSendSimId(v: Int) = context.store.edit { it[K.sendSimId] = v }
     suspend fun setLanguage(v: String) = context.store.edit { it[K.language] = v }
+    suspend fun setDailySummary(v: Boolean) = context.store.edit { it[K.dailySummary] = v }
+    suspend fun setSummaryHour(v: Int) = context.store.edit { it[K.summaryHour] = v }
+    suspend fun setLastSummaryDay(v: String) = context.store.edit { it[K.lastSummaryDay] = v }
     suspend fun setLastSeenVersion(v: Int) = context.store.edit { it[K.lastSeenVersion] = v }
     suspend fun setWatchSimId(v: Int) = context.store.edit { it[K.watchSimId] = v }
     suspend fun setDayMode(v: Boolean) = context.store.edit { it[K.dayMode] = v }

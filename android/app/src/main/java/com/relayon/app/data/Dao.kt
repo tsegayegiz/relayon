@@ -68,6 +68,10 @@ interface AlertDao {
     @Query("SELECT COALESCE(amount, '0') FROM alerts WHERE receivedAt >= :since AND kind = 'CREDIT' AND isTest = 0")
     suspend fun creditAmountsSince(since: Long): List<String>
 
+    /** Today's real payments, for the end-of-day summary. */
+    @Query("SELECT * FROM alerts WHERE receivedAt >= :since AND kind = 'CREDIT' AND isTest = 0")
+    suspend fun creditsSince(since: Long): List<AlertEntity>
+
     /** Payment number of the day ("#5 today"): credits from [from] up to and including [until]. */
     @Query("SELECT COUNT(*) FROM alerts WHERE kind = 'CREDIT' AND isTest = :isTest AND receivedAt >= :from AND receivedAt <= :until")
     suspend fun creditCountBetween(from: Long, until: Long, isTest: Boolean): Int
