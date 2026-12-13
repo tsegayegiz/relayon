@@ -146,6 +146,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repo.setLastSummaryDay("")
     }
 
+    // --- SMS gateway --------------------------------------------------------------------------
+
+    val gatewayConfig: StateFlow<com.relayon.app.gateway.GatewayConfig?> =
+        com.relayon.app.gateway.Gateway.store(application).config.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val gatewayStatus = com.relayon.app.gateway.Gateway.status
+
+    /** Set when a pairing QR was opened from outside the app; the gateway page offers to link. */
+    val pendingPairing = MutableStateFlow<Pair<String, String>?>(null)
+
+    suspend fun pairGateway(server: String, code: String): String? {
+        val err = com.relayon.app.gateway.Gateway.pair(getApplication(), server, code)
+        if (err == null) {
+            pendingPairing.value = null
+            toast(tr("Linked. This phone now sends your business messages."))
+        }
+        return err
+    }
+
+    fun unlinkGateway() = viewModelScope.launch {
+        com.relayon.app.gateway.Gateway.unlink(getApplication())
+        toast(tr("Phone unlinked"))
+    }
+
+    fun setGatewayPaused(v: Boolean) = viewModelScope.launch {
+        com.relayon.app.gateway.Gateway.store(getApplication()).setPausedLocally(v)
+        com.relayon.app.gateway.GatewayService.instance?.nudge()
+    }
+
     fun setSmsSummary(v: Boolean) = viewModelScope.launch { repo.setSmsSummary(v) }
     fun setSendSim(id: Int) = viewModelScope.launch { repo.setSendSimId(id) }
     fun setWatchSim(id: Int) = viewModelScope.launch { repo.setWatchSimId(id) }

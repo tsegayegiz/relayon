@@ -9,8 +9,8 @@ const eventSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('hello'), appVersion: z.string().max(30).optional(), sims: z.unknown().optional(), battery: z.number().int().min(0).max(100).optional(), model: z.string().max(80).optional() }),
   z.object({ t: z.literal('pull') }),
   z.object({ t: z.literal('ping') }),
-  z.object({ t: z.literal('status'), id: z.string().uuid(), status: z.enum(['sent', 'failed', 'delivered']), error: z.string().max(300).optional(), at: z.string().datetime().optional() }),
-  z.object({ t: z.literal('inbound'), from: z.string().min(1).max(40), body: z.string().max(2000), at: z.string().datetime().optional() }),
+  z.object({ t: z.literal('status'), eid: z.string().max(40).optional(), id: z.string().uuid(), status: z.enum(['sent', 'failed', 'delivered']), error: z.string().max(300).optional(), at: z.string().datetime().optional() }),
+  z.object({ t: z.literal('inbound'), eid: z.string().max(40).optional(), from: z.string().min(1).max(40), body: z.string().max(2000), at: z.string().datetime().optional() }),
 ]);
 
 /** Endpoints used by the Relayon app in "SMS gateway" mode. */

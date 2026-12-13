@@ -49,6 +49,8 @@ class SmsReceiver : BroadcastReceiver() {
             val engine = RelayEngine(context)
             for ((sender, parts) in bySender) {
                 val body = parts.joinToString("") { it.displayMessageBody ?: it.messageBody ?: "" }
+                // Replies to the business's gateway messages go to its dashboard (only from numbers it messaged).
+                com.relayon.app.gateway.Gateway.onIncomingSms(context, sender, body, receivedAt)
                 val id = engine.ingest(sender, body, subId, receivedAt) ?: continue
                 engine.dispatchAlert(id, fast = true)
             }
@@ -90,6 +92,7 @@ class BootReceiver : BroadcastReceiver() {
         runAsync {
             RelayEngine(context).requeueUnfinished()
             SweepWorker.schedule(context)
+            if (com.relayon.app.gateway.Gateway.store(context).current().linked) com.relayon.app.gateway.Gateway.start(context)
             if (action == Intent.ACTION_BOOT_COMPLETED) NoticeWorker.send(context, Messages.REBOOTED)
         }
     }

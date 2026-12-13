@@ -25,6 +25,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge(SystemBarStyle.dark(Color.BLACK), SystemBarStyle.dark(Color.BLACK))
         super.onCreate(savedInstanceState)
         val showIntro = savedInstanceState == null
+        handlePairingLink(intent)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
             val day = settings?.dayMode == true
@@ -38,6 +39,17 @@ class MainActivity : FragmentActivity() {
             }
             RelayonTheme(day) { RelayonRoot(vm, showIntro) }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handlePairingLink(intent)
+    }
+
+    /** A pairing QR opened from the phone's camera app: relayon://pair?server=…&code=… */
+    private fun handlePairingLink(intent: android.content.Intent?) {
+        val data = intent?.dataString ?: return
+        com.relayon.app.gateway.Gateway.parsePairingUri(data)?.let { vm.pendingPairing.value = it }
     }
 
     override fun onResume() {

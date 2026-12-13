@@ -18,10 +18,15 @@ class Converters {
     @TypeConverter fun status(v: String): DeliveryStatus = DeliveryStatus.valueOf(v)
 }
 
-@Database(entities = [AlertEntity::class, DeliveryEntity::class], version = 3, exportSchema = true)
+@Database(
+    entities = [AlertEntity::class, DeliveryEntity::class, GatewayJob::class, GatewayEvent::class],
+    version = 4,
+    exportSchema = true,
+)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alerts(): AlertDao
+    abstract fun gateway(): GatewayDao
 
     companion object {
         @Volatile private var instance: AppDatabase? = null
@@ -39,9 +44,22 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** SMS gateway mode: messages from the server and reports waiting to go back. */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS gateway_jobs (id TEXT NOT NULL PRIMARY KEY, toPhone TEXT NOT NULL, body TEXT NOT NULL, " +
+                        "sendAt INTEGER NOT NULL, status TEXT NOT NULL, error TEXT, receivedAt INTEGER NOT NULL, sentAt INTEGER)",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_gateway_jobs_status_sendAt ON gateway_jobs (status, sendAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_gateway_jobs_toPhone ON gateway_jobs (toPhone)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS gateway_outbox (eid TEXT NOT NULL PRIMARY KEY, json TEXT NOT NULL, createdAt INTEGER NOT NULL)")
+            }
+        }
+
         fun get(context: Context): AppDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "relayon.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
                 .also { instance = it }
         }

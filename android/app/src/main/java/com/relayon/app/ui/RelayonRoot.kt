@@ -159,6 +159,14 @@ private fun MainScaffold(vm: MainViewModel) {
         restoreState = true
     }
 
+    // A pairing QR opened from the camera app: go to the gateway page (behind the PIN when one is set).
+    val pendingPairing by vm.pendingPairing.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingPairing, unlocked) {
+        if (pendingPairing != null) {
+            if (s.hasPin && !unlocked) go(Tab.SETTINGS) else nav.navigate("settings/gateway") { launchSingleTop = true }
+        }
+    }
+
     // Payment-arrived banner: only for payments that arrive while the app is open.
     val openedAt = remember { System.currentTimeMillis() - 5_000 }
     var bannerId by remember { mutableLongStateOf(-1L) }
@@ -226,6 +234,7 @@ private fun MainScaffold(vm: MainViewModel) {
             composable("settings/system") { SystemPage(health, vm) { nav.popBackStack() } }
             composable("settings/pin") { PinPage(s, vm) { nav.popBackStack() } }
             composable("settings/sim") { SimPage(s, sims, vm) { nav.popBackStack() } }
+            composable("settings/gateway") { com.relayon.app.ui.settings.GatewayPage(vm, health) { nav.popBackStack() } }
         }
 
         AnimatedVisibility(

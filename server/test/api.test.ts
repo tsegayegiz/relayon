@@ -78,7 +78,8 @@ describe.skipIf(!url)('gateway flow', () => {
     // The send time may be moved to 08:00 if the test runs in quiet hours; within 24 h it is still handed over.
     expect(jobs.map((j: { id: string }) => j.id)).toContain(msg.id);
 
-    await app.inject({ method: 'POST', url: '/device/v1/events', headers: dev, payload: { events: [{ t: 'status', id: msg.id, status: 'sent' }] } });
+    const report = await app.inject({ method: 'POST', url: '/device/v1/events', headers: dev, payload: { events: [{ t: 'status', eid: 'e1', id: msg.id, status: 'sent' }] } });
+    expect(report.json().replies).toEqual([{ t: 'ack', eid: 'e1' }]);
     const status = await app.inject({ method: 'GET', url: `/v1/messages/${msg.id}`, headers: auth });
     expect(status.json().data.status).toBe('sent');
   });

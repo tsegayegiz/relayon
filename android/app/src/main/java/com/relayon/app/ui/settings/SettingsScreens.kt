@@ -7,6 +7,8 @@ import com.relayon.app.core.SimInfo
 import com.relayon.app.core.Sims
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.SimCard
+import androidx.compose.material.icons.rounded.CellTower
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.Summarize
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Translate
@@ -160,6 +162,22 @@ fun SettingsScreen(settings: Settings, health: DeviceHealth, sims: List<SimInfo>
                 tr("Watch") + ": " + (sims.firstOrNull { it.subscriptionId == settings.watchSimId }?.let { "SIM " + it.slot } ?: tr("All")) +
                     "  ·  " + tr("Send") + ": " + (sims.firstOrNull { it.subscriptionId == settings.sendSimId }?.let { "SIM " + it.slot } ?: tr("Same SIM")),
                 onClick = { open("sim") },
+            )
+        }
+
+        SectionLabel(tr("Business messaging"), Modifier.padding(top = 14.dp))
+        RCard(padding = PaddingValues(horizontal = 18.dp, vertical = 4.dp)) {
+            val gw by vm.gatewayConfig.collectAsStateWithLifecycle()
+            val gs by vm.gatewayStatus.collectAsStateWithLifecycle()
+            RowItem(
+                Icons.Rounded.CellTower, tr("SMS gateway"),
+                when {
+                    gw?.linked != true -> tr("Send reminders for your business from this SIM")
+                    gw?.paused == true -> tr("Paused")
+                    gs.link == com.relayon.app.gateway.GatewayLink.ONLINE -> trf("Online · {n} sent today", "n" to gs.sentToday)
+                    else -> tr("Offline, will retry")
+                },
+                onClick = { open("gateway") },
             )
         }
 

@@ -35,8 +35,8 @@ export type DeviceEvent =
   | { t: 'hello'; appVersion?: string; sims?: unknown; battery?: number; model?: string }
   | { t: 'pull' }
   | { t: 'ping' }
-  | { t: 'status'; id: string; status: 'sent' | 'failed' | 'delivered'; error?: string; at?: string }
-  | { t: 'inbound'; from: string; body: string; at?: string };
+  | { t: 'status'; eid?: string; id: string; status: 'sent' | 'failed' | 'delivered'; error?: string; at?: string }
+  | { t: 'inbound'; eid?: string; from: string; body: string; at?: string };
 
 /**
  * Keeps track of connected phones and hands them work. A phone pulls a batch of due (and up to
@@ -130,12 +130,13 @@ export class DeviceHub {
         return { t: 'jobs', jobs: await this.claimJobs(device), paused: device.paused, dailyCap: device.dailyCap };
       case 'pull':
         return { t: 'jobs', jobs: await this.claimJobs(device) };
+      // Reports carry an event id; the ack lets the phone delete its copy only once it's stored here.
       case 'status':
         await this.onStatus(device, ev);
-        return null;
+        return ev.eid ? { t: 'ack', eid: ev.eid } : null;
       case 'inbound':
         await this.onInbound(device, ev);
-        return null;
+        return ev.eid ? { t: 'ack', eid: ev.eid } : null;
       default:
         return null;
     }

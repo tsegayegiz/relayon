@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minSupported": 0,
+  "notes": [
+    "New: SMS gateway. Link this phone to the Relayon dashboard and it sends your business's reminders from its SIM",
+    "Link with a QR code (Settings, SMS gateway) or by typing the code",
+    "Customer replies and STOP requests go back to your dashboard",
+    "Bank payment forwarding works exactly as before"
+  ],
+  "notesAm": [
+    "አዲስ፦ የSMS መላኪያ። ስልኩን ከRelayon ዳሽቦርድ ጋር ያገናኙ፤ የንግድዎን ማስታወሻዎች ከሲሙ ይልካል",
+    "በQR ኮድ (ቅንብሮች፣ የSMS መላኪያ) ወይም ኮዱን በመጻፍ ያገናኙ",
+    "የደንበኞች ምላሾችና STOP ጥያቄዎች ወደ ዳሽቦርድዎ ይመለሳሉ",
+    "የባንክ ክፍያ ማስተላለፍ እንደበፊቱ ይሰራል"
+  ]
+}

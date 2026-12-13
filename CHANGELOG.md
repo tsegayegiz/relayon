@@ -2,6 +2,12 @@
 
 All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 
+## [1.5.0] - 2026-12-13
+### Added
+- SMS gateway mode: link the phone to a Relayon dashboard account (QR code or typed code) and it sends that business's reminders and API messages from its SIM, 8–12 seconds apart, within a daily limit, with delivery reports
+- Customer replies and STOP requests are passed to the dashboard (only from numbers the phone messaged)
+- Gateway server (`server/`) and dashboard (`web/`) with Docker packaging
+
 ## [1.4.1] - 2026-12-13
 ### Changed
 - Home: the top badge matches the real state (red "Off" when nothing is forwarding), problems sit right under the status, one line per missing setup step, and the empty week chart is hidden until the first payment
@@ -52,6 +58,7 @@ All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 ### Added
 - First release: bank SMS forwarded to staff by SMS and to Telegram, offline-first with retries, duplicate protection and boot recovery
 
+[1.5.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.5.0
 [1.4.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.4.0
 [1.3.1]: https://github.com/tsegayegiz/relayon/releases/tag/v1.3.1
 [1.3.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.3.0
