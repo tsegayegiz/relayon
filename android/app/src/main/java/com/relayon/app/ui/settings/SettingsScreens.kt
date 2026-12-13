@@ -293,9 +293,9 @@ fun BanksPage(settings: Settings, vm: MainViewModel, onBack: () -> Unit) {
         RCard(padding = PaddingValues(horizontal = 18.dp, vertical = 4.dp)) {
             settings.banks.forEachIndexed { i, b ->
                 if (i > 0) Divider()
-                ToggleRow(Icons.Rounded.AccountBalance, b.name, b.senders.joinToString(" · "), b.enabled) { on ->
+                ToggleRow(Icons.Rounded.AccountBalance, b.name, b.senders.joinToString(" · "), b.enabled, onChange = { on ->
                     vm.setBanks(settings.banks.toMutableList().also { it[i] = b.copy(enabled = on) })
-                }
+                })
             }
         }
         Spacer(Modifier.height(20.dp))
