@@ -99,6 +99,36 @@ GET    /v1/account          plan and usage this month`}</div>
         </div>
       </div>
 
+      <div className="card stack" style={{ marginTop: 14 }}>
+        <h3>Confirm payments</h3>
+        <p className="muted small">
+          Your shop phone reads every bank and telebirr payment SMS. Use it to confirm orders on your website, in two ways.
+        </p>
+        <div className="grid grid-2">
+          <div className="stack">
+            <div className="label">1 · Customer types the transaction number</div>
+            <div className="code">{`POST /v1/payments/verify
+{ "reference": "DJJ928K0V3",
+  "amount": 500, "orderId": "A-1042" }
+
+→ "paid" | "pending" | "used" | "amount_too_low"`}</div>
+            <p className="hint">“pending” means the SMS hasn't arrived yet. It is confirmed automatically, and you get a payment.confirmed webhook.</p>
+          </div>
+          <div className="stack">
+            <div className="label">2 · Fully automatic</div>
+            <div className="code">{`POST /v1/payment-requests
+{ "amount": 500, "orderId": "A-1042",
+  "payerPhone": "0911223344",   // telebirr
+  "payerName": "Abebe Kebede",  // bank transfer
+  "uniqueAmount": true }        // e.g. pay 501
+
+GET /v1/payment-requests/:id  → status "paid"`}</div>
+            <p className="hint">Matched by amount plus the payer's phone or name, or by a unique amount when the bank shows no payer.</p>
+          </div>
+        </div>
+        <p className="muted small">Webhooks: <span className="mono">payment.received</span>, <span className="mono">payment.confirmed</span>, <span className="mono">payment.expired</span>. A payment can never confirm two orders.</p>
+      </div>
+
       {creating && <CreateKey onClose={() => setCreating(false)} onCreated={(k) => (setCreating(false), setNewKey(k), refresh())} />}
       {newKey && (
         <Modal title="Your new API key" onClose={() => setNewKey(null)}>

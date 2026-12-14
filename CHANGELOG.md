@@ -2,6 +2,12 @@
 
 All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 
+## [1.6.0] - 2026-12-14
+### Added
+- Payment confirmation: the linked phone uploads each real bank payment (amount, payer, reference, account digits, time; never the balance) when switched on
+- API: `POST /v1/payments/verify` (customer enters the transaction number) and `POST /v1/payment-requests` (automatic matching by amount plus payer phone or name, or a unique amount), with `payment.received` / `payment.confirmed` / `payment.expired` webhooks
+- Dashboard: Payments page (received payments, orders waiting, check a transaction, match by hand) and receiving-account digits in Settings
+
 ## [1.5.0] - 2026-12-13
 ### Added
 - SMS gateway mode: link the phone to a Relayon dashboard account (QR code or typed code) and it sends that business's reminders and API messages from its SIM, 8–12 seconds apart, within a daily limit, with delivery reports
@@ -58,6 +64,7 @@ All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 ### Added
 - First release: bank SMS forwarded to staff by SMS and to Telegram, offline-first with retries, duplicate protection and boot recovery
 
+[1.6.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.6.0
 [1.5.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.5.0
 [1.4.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.4.0
 [1.3.1]: https://github.com/tsegayegiz/relayon/releases/tag/v1.3.1

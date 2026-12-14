@@ -4,6 +4,7 @@ import type { Sql } from '../db.js';
 import { isOptOut, normalizePhone } from '../lib/sms.js';
 import { addisStartOfDay } from '../lib/time.js';
 import { type MessageRow, publicMessage } from '../services/queue.js';
+import type { Payments } from '../services/payments.js';
 import { sendWebhook } from '../services/webhooks.js';
 
 /** Jobs are handed to the phone up to this far ahead, so scheduled reminders survive outages. */
@@ -36,6 +37,10 @@ export type DeviceEvent =
   | { t: 'pull' }
   | { t: 'ping' }
   | { t: 'status'; eid?: string; id: string; status: 'sent' | 'failed' | 'delivered'; error?: string; at?: string }
+  | {
+      t: 'payment'; eid?: string; bank: string; amount: string; payerName?: string; payerPhone?: string; reference?: string;
+      account?: string; at?: string; fingerprint: string; test?: boolean;
+    }
   | { t: 'inbound'; eid?: string; from: string; body: string; at?: string };
 
 /**
@@ -49,6 +54,7 @@ export class DeviceHub {
   constructor(
     private sql: Sql,
     private log: FastifyBaseLogger,
+    private payments: Payments,
   ) {}
 
   attach(deviceId: string, ws: WebSocket) {
@@ -133,6 +139,10 @@ export class DeviceHub {
       // Reports carry an event id; the ack lets the phone delete its copy only once it's stored here.
       case 'status':
         await this.onStatus(device, ev);
+        return ev.eid ? { t: 'ack', eid: ev.eid } : null;
+      // A bank payment the phone received (payment confirmation).
+      case 'payment':
+        await this.payments.record(device.accountId, device.id, ev);
         return ev.eid ? { t: 'ack', eid: ev.eid } : null;
       case 'inbound':
         await this.onInbound(device, ev);

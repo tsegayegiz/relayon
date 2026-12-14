@@ -52,7 +52,7 @@ export interface Device {
 export interface Plan { name: string; monthlyQuota: number; priceEtb: number; devices: number }
 
 export interface AccountInfo {
-  account: { id: string; name: string; plan: string; status: string; monthlyQuota: number; planExpiresAt: string | null; quietStart: number; quietEnd: number; webhookUrl: string | null; webhookSecret: string | null };
+  account: { id: string; name: string; plan: string; status: string; monthlyQuota: number; planExpiresAt: string | null; quietStart: number; quietEnd: number; webhookUrl: string | null; webhookSecret: string | null; receivingAccounts: string[] };
   plan: Plan | null;
   plans: Record<string, Plan>;
   usage: { usedThisMonth: number; today: number; month: number; delivered: number; failed: number };

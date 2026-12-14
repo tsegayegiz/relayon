@@ -71,7 +71,10 @@ class RelayEngine(private val context: Context) {
             if (s.smsEnabled) s.recipients.forEach { add(Channel.SMS to it) }
             if (s.telegramReady) add(Channel.TELEGRAM to s.chatId)
         }
-        return save(alert, deliveries)
+        val id = save(alert, deliveries)
+        // Payment confirmation for the business's website (only when switched on in SMS gateway).
+        if (id != null && alert.kind == AlertKind.CREDIT) com.relayon.app.gateway.Gateway.reportPayment(context, alert)
+        return id
     }
 
     private suspend fun save(alert: AlertEntity, targets: List<Pair<Channel, String>>): Long? {

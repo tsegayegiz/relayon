@@ -11,6 +11,7 @@ export default function Settings() {
   const [name, setName] = useState('');
   const [qs, setQs] = useState(21);
   const [qe, setQe] = useState(8);
+  const [accounts, setAccounts] = useState('');
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [pwError, setPwError] = useState<string | null>(null);
@@ -20,13 +21,15 @@ export default function Settings() {
     setName(data.account.name);
     setQs(data.account.quietStart);
     setQe(data.account.quietEnd);
+    setAccounts((data.account.receivingAccounts ?? []).join(', '));
   }, [data]);
 
   if (!data) return <><PageHead title="Settings" /><Skeleton h={200} /></>;
 
   async function save() {
     try {
-      await patch('/api/account', { name, quietStart: qs, quietEnd: qe });
+      const receivingAccounts = accounts.split(/[\s,]+/).map((a) => a.replace(/\D/g, '')).filter(Boolean);
+      await patch('/api/account', { name, quietStart: qs, quietEnd: qe, receivingAccounts });
       toast('Settings saved');
       refresh();
     } catch (e) {
@@ -59,6 +62,9 @@ export default function Settings() {
               <span className="muted">to</span>
               <select className="select" value={qe} onChange={(e) => setQe(+e.target.value)}>{hours.map((h) => <option key={h} value={h}>{fmt(h)}</option>)}</select>
             </div>
+          </Field>
+          <Field label="Your receiving accounts (optional)" hint="Last 4 digits of the bank accounts customers pay into, e.g. 4821, 0101. Payments to other accounts are never used to confirm orders.">
+            <input className="input mono" value={accounts} onChange={(e) => setAccounts(e.target.value)} placeholder="4821, 0101" />
           </Field>
           <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={save}>Save</button>
         </div>

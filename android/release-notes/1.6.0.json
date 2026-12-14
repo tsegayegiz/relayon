@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minSupported": 0,
+  "notes": [
+    "New: payment confirmation. Your website can confirm orders from the bank SMS on this phone",
+    "Switch it on in Settings, SMS gateway, Payment confirmation",
+    "Only the amount, payer, reference and time are shared, never your balance"
+  ],
+  "notesAm": [
+    "አዲስ፦ የክፍያ ማረጋገጫ። ድረ-ገጽዎ በዚህ ስልክ ላይ ካለው የባንክ SMS ትዕዛዞችን ማረጋገጥ ይችላል",
+    "በቅንብሮች፣ የSMS መላኪያ፣ የክፍያ ማረጋገጫ ያብሩት",
+    "የሚጋሩት መጠን፣ ከፋይ፣ ማጣቀሻና ሰዓት ብቻ ናቸው፤ ቀሪ ሂሳብዎ በፍጹም አይጋራም"
+  ]
+}

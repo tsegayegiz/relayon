@@ -12,7 +12,7 @@ export default async function accountRoutes(app: FastifyInstance) {
   app.get('/api/account', async (req) => {
     const id = req.user!.accountId;
     const [a] = await app.sql`
-      select id, name, plan, status, monthly_quota, plan_expires_at, quiet_start, quiet_end, webhook_url, webhook_secret, created_at
+      select id, name, plan, status, monthly_quota, plan_expires_at, quiet_start, quiet_end, webhook_url, webhook_secret, receiving_accounts, created_at
       from accounts where id = ${id}`;
     if (!a) throw notFound('Account not found');
     const [stats] = await app.sql<{ today: number; month: number; delivered: number; failed: number }[]>`
@@ -37,12 +37,14 @@ export default async function accountRoutes(app: FastifyInstance) {
         quietStart: z.number().int().min(0).max(23).optional(),
         quietEnd: z.number().int().min(0).max(23).optional(),
         webhookUrl: z.string().url().startsWith('https://', 'Webhook address must start with https://').nullable().optional(),
+        receivingAccounts: z.array(z.string().regex(/^\d{3,8}$/, 'Use the last 3–8 digits of each account')).max(10).optional(),
       })
       .parse(req.body);
     const id = req.user!.accountId;
     if (body.name !== undefined) await app.sql`update accounts set name = ${body.name} where id = ${id}`;
     if (body.quietStart !== undefined) await app.sql`update accounts set quiet_start = ${body.quietStart} where id = ${id}`;
     if (body.quietEnd !== undefined) await app.sql`update accounts set quiet_end = ${body.quietEnd} where id = ${id}`;
+    if (body.receivingAccounts !== undefined) await app.sql`update accounts set receiving_accounts = ${body.receivingAccounts} where id = ${id}`;
     if (body.webhookUrl !== undefined) {
       await app.sql`
         update accounts set webhook_url = ${body.webhookUrl},

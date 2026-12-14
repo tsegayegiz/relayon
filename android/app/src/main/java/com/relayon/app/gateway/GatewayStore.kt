@@ -22,6 +22,8 @@ data class GatewayConfig(
     val pausedLocally: Boolean = false,
     val pausedByServer: Boolean = false,
     val dailyCap: Int = 300,
+    /** Payment confirmation: send each incoming bank payment (not the balance) to the dashboard. */
+    val sharePayments: Boolean = false,
 ) {
     val linked get() = server.isNotBlank() && token.isNotBlank()
     val paused get() = pausedLocally || pausedByServer
@@ -39,6 +41,7 @@ class GatewayStore(private val context: Context) {
         val pausedLocal = booleanPreferencesKey("paused_local")
         val pausedServer = booleanPreferencesKey("paused_server")
         val dailyCap = intPreferencesKey("daily_cap")
+        val sharePayments = booleanPreferencesKey("share_payments")
     }
 
     val config: Flow<GatewayConfig> = context.gatewayStore.data.map { p ->
@@ -50,6 +53,7 @@ class GatewayStore(private val context: Context) {
             pausedLocally = p[K.pausedLocal] ?: false,
             pausedByServer = p[K.pausedServer] ?: false,
             dailyCap = p[K.dailyCap] ?: 300,
+            sharePayments = p[K.sharePayments] ?: false,
         )
     }
 
@@ -65,6 +69,8 @@ class GatewayStore(private val context: Context) {
     }
 
     suspend fun unlink() = context.gatewayStore.edit { it.clear() }
+
+    suspend fun setSharePayments(v: Boolean) = context.gatewayStore.edit { it[K.sharePayments] = v }
 
     suspend fun setPausedLocally(v: Boolean) = context.gatewayStore.edit { it[K.pausedLocal] = v }
 

@@ -9,6 +9,7 @@ import Developers from './pages/Developers';
 import { Login, Signup } from './pages/Auth';
 import Messages from './pages/Messages';
 import Overview from './pages/Overview';
+import Payments from './pages/Payments';
 import Phones from './pages/Phones';
 import Replies from './pages/Replies';
 import Send from './pages/Send';
@@ -24,6 +25,7 @@ const NAV = [
   { to: '/send', icon: 'send', label: 'Send' },
   { to: '/messages', icon: 'list', label: 'Messages' },
   { to: '/replies', icon: 'reply', label: 'Replies' },
+  { to: '/payments', icon: 'wallet', label: 'Payments' },
   { to: '/contacts', icon: 'users', label: 'Contacts' },
   { to: '/templates', icon: 'file', label: 'Templates' },
   { to: '/automations', icon: 'clock', label: 'Automations' },
@@ -112,6 +114,7 @@ function Shell({ user }: { user: User }) {
           <Route path="/send" element={<Send />} />
           <Route path="/messages" element={<Messages />} />
           <Route path="/replies" element={<Replies />} />
+          <Route path="/payments" element={<Payments />} />
           <Route path="/contacts" element={<Contacts />} />
           <Route path="/templates" element={<Templates />} />
           <Route path="/automations" element={<Automations />} />

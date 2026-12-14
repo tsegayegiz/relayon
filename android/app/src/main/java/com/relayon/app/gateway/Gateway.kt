@@ -131,6 +131,32 @@ object Gateway {
         )
 
     /**
+     * Payment confirmation: a real bank payment this phone received, sent to the business's dashboard
+     * so its website can confirm orders. Only the amount, payer, reference, account digits and time
+     * are sent (never the balance or the full SMS), and only when the owner switched it on.
+     */
+    suspend fun reportPayment(context: Context, alert: com.relayon.app.data.AlertEntity) {
+        val cfg = store(context).current()
+        if (!cfg.linked || !cfg.sharePayments || alert.amount == null) return
+        report(
+            context,
+            JSONObject()
+                .put("t", "payment")
+                .put("bank", com.relayon.app.core.BankCatalog.shortName(alert.bankName))
+                .put("amount", alert.amount)
+                .put("fingerprint", alert.fingerprint.take(64))
+                .put("at", Instant.ofEpochMilli(alert.receivedAt).toString())
+                .put("test", alert.isTest)
+                .apply {
+                    alert.payer?.let { put("payerName", it.take(80)) }
+                    alert.payerPhone?.let { put("payerPhone", it.take(20)) }
+                    alert.reference?.let { put("reference", it.take(40)) }
+                    alert.account?.let { put("account", it.take(8)) }
+                },
+        )
+    }
+
+    /**
      * A customer's reply. Only replies from numbers this phone messaged in the last 14 days are passed
      * to the business, so personal SMS stay private.
      */

@@ -169,6 +169,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         toast(tr("Phone unlinked"))
     }
 
+    fun setSharePayments(v: Boolean) = viewModelScope.launch {
+        com.relayon.app.gateway.Gateway.store(getApplication()).setSharePayments(v)
+    }
+
     fun setGatewayPaused(v: Boolean) = viewModelScope.launch {
         com.relayon.app.gateway.Gateway.store(getApplication()).setPausedLocally(v)
         com.relayon.app.gateway.GatewayService.instance?.nudge()

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Business
 import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.AlertDialog
@@ -160,6 +161,12 @@ fun GatewayPage(vm: MainViewModel, health: DeviceHealth, onBack: () -> Unit) {
             }
 
             RCard(padding = PaddingValues(horizontal = 18.dp, vertical = 4.dp)) {
+                ToggleRow(
+                    Icons.Rounded.Payments, tr("Payment confirmation"),
+                    tr("Send each bank payment (amount, payer, reference; never the balance) to your dashboard so your website can confirm orders"),
+                    c.sharePayments, vm::setSharePayments,
+                )
+                Divider()
                 ToggleRow(Icons.Rounded.Pause, tr("Pause sending"), tr("Messages wait on the server until you resume"), c.pausedLocally, vm::setGatewayPaused)
                 Divider()
                 RowItem(Icons.AutoMirrored.Rounded.Send, tr("Sends from"), tr("The SIM chosen in Settings → SIM cards"))

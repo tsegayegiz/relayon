@@ -10,6 +10,11 @@ const eventSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('pull') }),
   z.object({ t: z.literal('ping') }),
   z.object({ t: z.literal('status'), eid: z.string().max(40).optional(), id: z.string().uuid(), status: z.enum(['sent', 'failed', 'delivered']), error: z.string().max(300).optional(), at: z.string().datetime().optional() }),
+  z.object({
+    t: z.literal('payment'), eid: z.string().max(40).optional(), bank: z.string().min(1).max(60), amount: z.string().max(20),
+    payerName: z.string().max(80).optional(), payerPhone: z.string().max(20).optional(), reference: z.string().max(40).optional(),
+    account: z.string().max(8).optional(), at: z.string().datetime().optional(), fingerprint: z.string().min(8).max(80), test: z.boolean().optional(),
+  }),
   z.object({ t: z.literal('inbound'), eid: z.string().max(40).optional(), from: z.string().min(1).max(40), body: z.string().max(2000), at: z.string().datetime().optional() }),
 ]);
 

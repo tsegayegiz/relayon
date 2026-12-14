@@ -1,7 +1,7 @@
 import type { Sql } from '../db.js';
 import { hmacSha256 } from '../lib/crypto.js';
 
-export type WebhookEvent = 'message.status' | 'message.received';
+export type WebhookEvent = 'message.status' | 'message.received' | 'payment.received' | 'payment.confirmed' | 'payment.expired';
 
 /**
  * Tells the business's own system about status changes and replies. The body is signed with the

@@ -15,6 +15,8 @@ import { ApiError } from './lib/errors.js';
 import accountRoutes from './routes/account.js';
 import billingRoutes from './routes/billing.js';
 import { Billing } from './services/billing.js';
+import { Payments } from './services/payments.js';
+import paymentRoutes from './routes/payments.js';
 import adminRoutes from './routes/admin.js';
 import authRoutes from './routes/auth.js';
 import automationRoutes from './routes/automations.js';
@@ -28,6 +30,7 @@ declare module 'fastify' {
     sql: Sql;
     hub: DeviceHub;
     billing: Billing;
+    payments: Payments;
     config: Config;
   }
 }
@@ -44,7 +47,8 @@ export async function buildApp(config: Config, sql: Sql): Promise<FastifyInstanc
 
   app.decorate('sql', sql);
   app.decorate('config', config);
-  app.decorate('hub', new DeviceHub(sql, app.log));
+  app.decorate('payments', new Payments(sql));
+  app.decorate('hub', new DeviceHub(sql, app.log, app.payments));
   app.decorate('billing', new Billing(sql, config, app.log));
 
   await app.register(helmet, {
@@ -87,6 +91,7 @@ export async function buildApp(config: Config, sql: Sql): Promise<FastifyInstanc
   await app.register(messageRoutes);
   await app.register(automationRoutes);
   await app.register(billingRoutes);
+  await app.register(paymentRoutes);
   await app.register(adminRoutes);
   await app.register(v1Routes);
   await app.register(deviceRoutes);

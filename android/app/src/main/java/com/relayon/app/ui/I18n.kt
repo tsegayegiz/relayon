@@ -307,6 +307,9 @@ private val AM: Map<String, String> = mapOf(
     "Cancel" to "ሰርዝ",
     "Linked. This phone now sends your business messages." to "ተገናኝቷል። ይህ ስልክ አሁን የንግድ መልዕክቶችዎን ይልካል።",
     "Phone unlinked" to "ስልኩ ተላቋል",
+    "Payment confirmation" to "የክፍያ ማረጋገጫ",
+    "Send each bank payment (amount, payer, reference; never the balance) to your dashboard so your website can confirm orders" to
+        "እያንዳንዱን የባንክ ክፍያ (መጠን፣ ከፋይ፣ ማጣቀሻ፤ ቀሪ ሂሳብ በፍጹም አይላክም) ወደ ዳሽቦርድዎ ይልካል፤ ድረ-ገጽዎ ትዕዛዞችን እንዲያረጋግጥ",
     "End-of-day summary" to "የቀኑ መጨረሻ ማጠቃለያ",
     "Payments and total, by SMS to staff and in Telegram" to "ክፍያዎችና ድምር፣ ለሰራተኞች በSMS እና በቴሌግራም",
     "Check for updates" to "አዲስ ስሪት ፈልግ",
