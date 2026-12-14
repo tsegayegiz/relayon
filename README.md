@@ -4,50 +4,42 @@
 
 <br>
 
-[![Latest release](https://img.shields.io/github/v/release/tsegayegiz/relayon?style=flat-square&color=000000&labelColor=000000&label=release)](https://github.com/tsegayegiz/relayon/releases/latest)
-[![Build](https://img.shields.io/github/actions/workflow/status/tsegayegiz/relayon/ci.yml?branch=main&style=flat-square&labelColor=000000&label=build)](https://github.com/tsegayegiz/relayon/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/tsegayegiz/relayon?style=flat-square&color=000000&labelColor=000000&label=app)](https://github.com/tsegayegiz/relayon/releases/latest)
+[![App build](https://img.shields.io/github/actions/workflow/status/tsegayegiz/relayon/ci.yml?branch=main&style=flat-square&labelColor=000000&label=app%20build)](https://github.com/tsegayegiz/relayon/actions/workflows/ci.yml)
+[![Gateway build](https://img.shields.io/github/actions/workflow/status/tsegayegiz/relayon/server.yml?branch=main&style=flat-square&labelColor=000000&label=gateway%20build)](https://github.com/tsegayegiz/relayon/actions/workflows/server.yml)
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-000000?style=flat-square&labelColor=000000)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/android-8.0%2B-000000?style=flat-square&labelColor=000000&logo=android&logoColor=white)
-![Kotlin](https://img.shields.io/badge/kotlin-2.2-000000?style=flat-square&labelColor=000000&logo=kotlin&logoColor=white)
 
-**Relayon turns a shop's Android phone into a payment relay.**<br>
-When a customer pays by bank transfer or telebirr, the bank texts the shop phone. Relayon forwards it to the staff within seconds,<br>
-by **SMS from the phone's own SIM** and to a **private Telegram group**. The screen can be off and the app closed.
+**Relayon turns an ordinary Android phone into a business messaging and payment relay.**<br>
+It forwards bank payment SMS to staff, sends a business's reminders from its own SIM,<br>
+and confirms online orders from the bank's payment SMS. No SMS provider and no payment gateway needed.
 
-[**Download the latest APK →**](https://github.com/tsegayegiz/relayon/releases/latest)
+[**Download the app →**](https://github.com/tsegayegiz/relayon/releases/latest)
 
 </div>
 
 ---
 
-## Why Relayon
-
-In Ethiopian shops the payment SMS lands on the owner's phone, but the person at the counter needs to see it. Relayon closes that gap without a server, a subscription or a Play Store account. Everything runs on the shop phone.
+## Three things in one
 
 <table>
 <tr>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 
-### 📲 Instant, even offline
-Staff SMS goes straight out of the phone's SIM. No internet needed. Telegram posts follow as soon as the connection is back.
-
-### 🔁 Never lost, never doubled
-Every message is saved before it's sent and retried until it's delivered. This holds through reboots, app updates and dead zones. Duplicate bank messages are recognised and dropped.
-
-### 🏦 Reads real bank wording
-There are dedicated readers for **telebirr, CBE, CBE Birr, Hibret, Bank of Abyssinia and M-Pesa**, plus careful general rules for other banks. Amount, payer, phone, reference and account digits are extracted.
+### 🏦 Payment forwarder
+When a customer pays by bank transfer or telebirr, the bank texts the shop phone. Relayon forwards it to staff **by SMS** and to a **Telegram group** within seconds, even with the screen off and the app closed.
 
 </td>
-<td width="50%" valign="top">
+<td width="33%" valign="top">
 
-### 🛡️ Built for the counter
-Fake "payment" texts from normal numbers are **never forwarded** and raise a warning instead. One-time codes, airtime, bonuses and the owner's own outgoing transfers never leave the phone.
+### 📤 SMS gateway
+Businesses such as salons, booking apps and TV-subscription sellers send reminders from **their own SIM**. Use the dashboard (contacts, Excel import, templates, schedules) or the **API**.
 
-### 📶 Dual-SIM aware
-Choose which SIM to **watch** for bank SMS and which SIM **sends** to staff. You can test each SIM from the app.
+</td>
+<td width="33%" valign="top">
 
-### ✨ Calm, black-and-white UI
-A live status dashboard, 7-day chart, searchable history, shareable receipts, day mode, **Amharic**, a PIN or fingerprint lock, and in-app updates.
+### ✅ Payment confirmation
+A website confirms orders from the bank SMS on the shop phone, either when the customer **types the transaction number** or **fully automatically**, matched by amount and payer.
 
 </td>
 </tr>
@@ -57,112 +49,121 @@ A live status dashboard, 7-day chart, searchable history, shareable receipts, da
 
 ```mermaid
 flowchart LR
-    A[🏦 Bank / telebirr] -- payment SMS --> B
-    subgraph B[Shop phone · Relayon]
+    Bank[🏦 Bank / telebirr] -- payment SMS --> Phone
+    subgraph Phone[Shop phone · Relayon app]
       direction TB
-      R[SMS receiver<br/><sub>woken by Android</sub>] --> P[Bank reader<br/><sub>in / out / ignore</sub>]
-      P --> D[(Room database<br/><sub>save first</sub>)]
-      D --> W[WorkManager<br/><sub>send · retry · reboot-safe</sub>]
+      R[Bank SMS reader] --> Q[(Saved first,<br/>retried until delivered)]
+      G[Gateway sender<br/><sub>8–12 s apart, daily limit</sub>]
     end
-    W -- 1-part SMS<br/>from own SIM --> S[👥 Staff phones]
-    W -- Bot API --> T[💬 Telegram group]
+    Q -- SMS --> Staff[👥 Staff]
+    Q -- Bot API --> TG[💬 Telegram group]
+    Q -- payments --> Server
+    Server[Relayon server<br/><sub>dashboard · API · webhooks</sub>] -- jobs --> G
+    G -- SMS from own SIM --> Customers[📱 Customers]
+    Site[🛒 Business website] -- API --> Server
+    Server -- payment.confirmed --> Site
 ```
 
-The staff SMS always fits in **one SMS**, never shows the account balance, and is deliberately not worded like a bank alert, because networks filter those:
+- **The forwarder never depends on the server.** It works offline, straight from the phone.
+- Every message is **saved before it is sent** and retried until delivered, through reboots and dead zones. Duplicates are dropped.
+- **Fake "payment" texts** from normal numbers are never forwarded. One-time codes, airtime, bonuses and the owner's own outgoing transfers never leave the phone.
 
-```text
-Relayon - Payment received
-Amount: 1,350.00 ETB
-From: Natnael Yirga (2519****0217)
-Via: telebirr
-Ref: DJJ928K0V3
-Time: 19 Oct, 15:54
-#3 today
+## The app
+
+| | |
+|---|---|
+| **Bank readers** | Real wording for telebirr, CBE (new and older formats), CBE Birr, Awash, Dashen, Hibret, Bank of Abyssinia and M-Pesa, plus careful general rules for other banks. Every reader is tested against real (masked) messages. |
+| **Staff SMS** | One plain SMS with amount, payer, bank, reference, time and "#n today". It never shows the balance and isn't worded like a bank alert, so networks don't filter it. |
+| **Dual SIM** | Choose which SIM to watch for bank SMS and which SIM sends. |
+| **Daily summary** | Payments and total at a time you choose, by SMS and Telegram. |
+| **Comfort** | Black-and-white design, day mode, Amharic, receipts you can share, a 7-day chart, search, a PIN or fingerprint lock, and in-app updates. |
+
+**Install:** download the APK from the [latest release](https://github.com/tsegayegiz/relayon/releases/latest) onto an Android 8+ phone. If Android greys out the SMS permission, open **App info → ⋮ → Allow restricted settings**. If Play Protect blocks the install, pause it for the install, then turn it back on.
+
+## The gateway API
+
+Create an API key in the dashboard (**Developers**), then:
+
+```bash
+# Send an SMS from your linked phone
+curl https://relayon.et/v1/messages \
+  -H "Authorization: Bearer rly_your_key" -H "Content-Type: application/json" \
+  -d '{ "to": "0911223344", "text": "Your appointment is tomorrow at 10:00", "idempotencyKey": "booking-1042" }'
+
+# Way 1: the customer typed a transaction number
+curl https://relayon.et/v1/payments/verify -H "Authorization: Bearer rly_your_key" -H "Content-Type: application/json" \
+  -d '{ "reference": "DJJ928K0V3", "amount": 500, "orderId": "A-1042" }'
+# → "paid" | "pending" (confirms itself when the SMS arrives) | "used" | "amount_too_low"
+
+# Way 2: expect a payment and get it confirmed automatically
+curl https://relayon.et/v1/payment-requests -H "Authorization: Bearer rly_your_key" -H "Content-Type: application/json" \
+  -d '{ "amount": 500, "payerPhone": "0911223344", "orderId": "A-1042", "uniqueAmount": true }'
 ```
 
-## Get started
+| Endpoint | |
+|---|---|
+| `POST /v1/messages` | Send to one number or up to 100. Optional `sendAt` and `idempotencyKey`. |
+| `GET /v1/messages/:id`, `DELETE /v1/messages/:id` | Status: queued → assigned → sent → delivered, or failed / blocked (opted out). Cancel before it's sent. |
+| `POST /v1/payments/verify` | Confirm by transaction number. A payment can never confirm two orders. |
+| `POST /v1/payment-requests`, `GET …/:id` | Automatic matching by amount plus payer phone or name, or a unique amount (e.g. pay 501 instead of 500). |
+| `GET /v1/payments`, `GET /v1/account` | Payments received; plan and usage. |
 
-1. **Download** the APK from the [latest release](https://github.com/tsegayegiz/relayon/releases/latest) onto the shop phone and open it.
-2. If **Play Protect** blocks the install, choose *Install anyway* or pause Play Protect for the install, then turn it back on.
-3. Follow the setup. If Android greys out the SMS permission, open **App info → ⋮ → Allow restricted settings**. Apps installed from a file need this once.
-4. Add staff numbers, connect your Telegram bot (from [@BotFather](https://t.me/BotFather)) and group, then tap **Send a test payment**.
+**Webhooks** (signed with `X-Relayon-Signature: sha256=HMAC(secret, body)`): `message.status`, `message.received`, `payment.received`, `payment.confirmed`, `payment.expired`.
 
-After that, Relayon updates itself. New versions show up inside the app.
+**Built in for every business:** quiet hours (nothing at night), a daily limit per phone, human-like spacing, automatic STOP / አቁም handling, and 90-day history.
 
-<details>
-<summary><b>Supported banks and wallets</b></summary>
+## Run your own server
 
-| Institution | Sender ID | Reader |
-|---|---|---|
-| telebirr | `127`, `Ethio telecom` | dedicated (name, phone, transaction number) |
-| Commercial Bank of Ethiopia | `CBE` | dedicated (new and older formats, FT reference, transfers out) |
-| CBE Birr | `CBEBirr` | dedicated (Afaan Oromo) |
-| Hibret Bank | `HibretBank` | dedicated (in / out, IPS, telebirr transfers) |
-| Bank of Abyssinia | `BOA` | dedicated |
-| M-Pesa | `MPESA` | dedicated (Amharic) |
-| Awash, Dashen, Coopbank, Wegagen, Zemen, Nib, Abay, Amhara, Enat, Siinqee, Bunna, Oromia | various | general rules: amount, bank and time, plus a "please check" note |
+The gateway server and dashboard ship as one Docker image with its own Postgres.
 
-Your bank isn't read well? [Share a masked sample](https://github.com/tsegayegiz/relayon/issues/new?template=bank_sms_format.yml). It takes two minutes and helps every shop that uses that bank.
+```bash
+cp server/.env.example .env      # set POSTGRES_PASSWORD, PUBLIC_URL, ADMIN_EMAILS
+docker compose up -d --build     # app on :8080, put it behind HTTPS
+```
 
-</details>
+About 250 MB of memory in use. Database migrations run on start. Subscriptions can be paid by telebirr when a payment-check service is configured.
 
-<details>
-<summary><b>Privacy and security</b></summary>
+## Privacy and security
 
-- **No server.** Bank messages stay on the phone. The only outside connection is the shop's own Telegram bot, reached directly over HTTPS.
-- **Personal SMS are never read into the app.** Only senders on the bank list are processed.
-- The Telegram bot token is encrypted with a key that never leaves the **Android Keystore**.
-- Nothing appears on the lock screen. App backups exclude the database and settings.
-- History is deleted automatically after 90 days.
-- Updates are accepted only when the **SHA-256 matches** and Android confirms the APK is **signed with the same key**.
+- **The forwarder has no server.** The only outside connection is the shop's own Telegram bot, over HTTPS.
+- **Personal SMS are never read into the app.** Only senders on the bank list are processed. Gateway replies are passed on only from numbers the phone messaged.
+- **Payment confirmation shares only** the amount, payer, reference, account digits and time, never the balance or the full SMS, and only when switched on.
+- Tokens and API keys are stored hashed on the server and encrypted with the **Android Keystore** on the phone.
+- App updates are installed only when the **SHA-256 matches** and the APK is **signed with the same key**.
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability.
-
-</details>
 
 ## Build from source
 
 ```bash
 git clone https://github.com/tsegayegiz/relayon.git
-cd relayon/android
-./gradlew testReleaseUnitTest   # bank-reader tests built from real SMS wording
-./gradlew assembleDebug
+cd relayon
+(cd android && ./gradlew testReleaseUnitTest assembleDebug)   # app + bank-reader tests
+(cd server && npm ci && npm test)                              # API (set DATABASE_URL for the full flow test)
+(cd web && npm ci && npm run build)                            # dashboard
 ```
-
-Requires JDK 17+ and the Android SDK (API 36). Release builds are signed and published by [GitHub Actions](.github/workflows/release.yml) when a `v*` tag is pushed.
 
 <details>
 <summary><b>Project layout</b></summary>
 
 ```text
-android/
-  app/src/main/java/com/relayon/app/
-    core/    bank catalogue, SMS readers, SIMs, notifications, updater
-    relay/   SMS receiver, relay engine, SMS + Telegram senders, workers
-    data/    Room database, settings, Keystore encryption
-    ui/      Jetpack Compose screens (home, activity, settings, onboarding)
-  app/src/test/   parser tests from real bank SMS
-  release-notes/  what's new per version (English + Amharic)
-  scripts/        release packaging (update.json)
-server/ web/      SMS gateway and dashboard (in development)
+android/   Relayon app (Kotlin, Jetpack Compose, Room, WorkManager, OkHttp)
+  core/      bank catalogue, SMS readers, SIMs, notifications, updater
+  relay/     payment forwarder: receiver, engine, SMS + Telegram senders
+  gateway/   SMS gateway: live connection, paced sender, reports, payment upload
+  ui/        screens
+server/    gateway API (TypeScript, Fastify, Postgres): accounts, phones, queue,
+           automations, payment matching, telebirr subscriptions, webhooks
+web/       dashboard (React, Vite)
 ```
-
-**Stack:** Kotlin · Jetpack Compose · Material 3 · Room · WorkManager · DataStore · AndroidX Biometric
 
 </details>
 
-## Roadmap
-
-- [x] Bank SMS → staff SMS and Telegram, offline-first
-- [x] Readers for real bank wording, dual-SIM control, fake-SMS protection
-- [x] Amharic, day mode, receipts, in-app updates
-- [ ] **SMS gateway**: businesses send reminders through their own SIM via an API and dashboard
-- [ ] **Payment confirmation webhooks**: online shops mark orders paid automatically
-- [ ] Hosted plan with subscriptions
+Releases are built, tested and signed by [GitHub Actions](.github/workflows/release.yml) when a `v*` tag is pushed.
 
 ## Contributing
 
-Bank SMS samples, translations and bug reports are the most valuable help. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Bank SMS samples, translations and bug reports help the most. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
