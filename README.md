@@ -14,7 +14,7 @@
 It forwards bank payment SMS to staff, sends a business's reminders from its own SIM,<br>
 and confirms online orders from the bank's payment SMS. No SMS provider and no payment gateway needed.
 
-[**Download the app →**](https://github.com/tsegayegiz/relayon/releases/latest)
+[**Download the app →**](https://github.com/tsegayegiz/relayon/releases/latest/download/Relayon.apk) &nbsp;·&nbsp; [All releases](https://github.com/tsegayegiz/relayon/releases)
 
 </div>
 

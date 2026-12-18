@@ -39,6 +39,9 @@ name = f"Relayon-{version_name}.apk"
 target = dist / name
 shutil.copyfile(apk, target)
 
+# Same file under a fixed name, so .../releases/latest/download/Relayon.apk always gets the newest app.
+shutil.copyfile(apk, dist / "Relayon.apk")
+
 data = target.read_bytes()
 manifest = {
     "versionCode": version_code,
