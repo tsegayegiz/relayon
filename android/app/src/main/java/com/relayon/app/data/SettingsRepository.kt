@@ -49,6 +49,8 @@ data class Settings(
     val dailySummary: Boolean = true,
     val summaryHour: Int = 21,
     val lastSummaryDay: String = "",
+    /** Also forward bank messages whose direction can't be read (off: only money received). */
+    val forwardUnclear: Boolean = false,
 ) {
     val telegramReady get() = telegramEnabled && botToken.isNotBlank() && chatId.isNotBlank()
     val smsReady get() = smsEnabled && recipients.isNotEmpty()
@@ -84,6 +86,7 @@ class SettingsRepository(private val context: Context) {
         val dailySummary = booleanPreferencesKey("daily_summary")
         val summaryHour = intPreferencesKey("summary_hour")
         val lastSummaryDay = stringPreferencesKey("last_summary_day")
+        val forwardUnclear = booleanPreferencesKey("forward_unclear")
     }
 
     val settings: Flow<Settings> = context.store.data.map { p ->
@@ -112,6 +115,7 @@ class SettingsRepository(private val context: Context) {
             dailySummary = p[K.dailySummary] ?: true,
             summaryHour = p[K.summaryHour] ?: 21,
             lastSummaryDay = p[K.lastSummaryDay] ?: "",
+            forwardUnclear = p[K.forwardUnclear] ?: false,
         )
     }
 
@@ -129,6 +133,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSmsSummary(v: Boolean) = context.store.edit { it[K.smsSummary] = v }
     suspend fun setSendSimId(v: Int) = context.store.edit { it[K.sendSimId] = v }
     suspend fun setLanguage(v: String) = context.store.edit { it[K.language] = v }
+    suspend fun setForwardUnclear(v: Boolean) = context.store.edit { it[K.forwardUnclear] = v }
     suspend fun setDailySummary(v: Boolean) = context.store.edit { it[K.dailySummary] = v }
     suspend fun setSummaryHour(v: Int) = context.store.edit { it[K.summaryHour] = v }
     suspend fun setLastSummaryDay(v: String) = context.store.edit { it[K.lastSummaryDay] = v }

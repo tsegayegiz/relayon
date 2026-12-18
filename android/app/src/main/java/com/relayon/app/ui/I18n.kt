@@ -308,6 +308,9 @@ private val AM: Map<String, String> = mapOf(
     "Linked. This phone now sends your business messages." to "ተገናኝቷል። ይህ ስልክ አሁን የንግድ መልዕክቶችዎን ይልካል።",
     "Phone unlinked" to "ስልኩ ተላቋል",
     "Payment confirmation" to "የክፍያ ማረጋገጫ",
+    "Not forwarded" to "አልተላለፈም",
+    "Forward unclear bank messages" to "ግልጽ ያልሆኑ የባንክ መልዕክቶችን አስተላልፍ",
+    "Off: only money received goes to staff. Unclear messages wait in Activity" to "ጠፍቶ ከሆነ፦ ለሰራተኞች የሚተላለፈው ገቢ ገንዘብ ብቻ ነው። ግልጽ ያልሆኑት በእንቅስቃሴ ውስጥ ይቆያሉ",
     "Send each bank payment (amount, payer, reference; never the balance) to your dashboard so your website can confirm orders" to
         "እያንዳንዱን የባንክ ክፍያ (መጠን፣ ከፋይ፣ ማጣቀሻ፤ ቀሪ ሂሳብ በፍጹም አይላክም) ወደ ዳሽቦርድዎ ይልካል፤ ድረ-ገጽዎ ትዕዛዞችን እንዲያረጋግጥ",
     "End-of-day summary" to "የቀኑ መጨረሻ ማጠቃለያ",

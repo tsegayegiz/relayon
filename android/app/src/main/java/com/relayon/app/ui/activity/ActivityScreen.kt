@@ -87,7 +87,7 @@ import com.relayon.app.ui.components.statusText
 import com.relayon.app.ui.theme.Rc
 import com.relayon.app.ui.theme.Type
 
-private enum class Filter(val label: String) { ALL("All"), DELIVERED("Delivered"), WAITING("Waiting"), FAILED("Failed"), FLAGGED("Flagged") }
+private enum class Filter(val label: String) { ALL("All"), DELIVERED("Delivered"), WAITING("Waiting"), FAILED("Failed"), NOT_FORWARDED("Not forwarded"), FLAGGED("Flagged") }
 
 private enum class Range(val label: String, val days: Int) { ALL("All time", 0), TODAY("Today", 1), WEEK("7 days", 7), MONTH("30 days", 30) }
 
@@ -112,10 +112,11 @@ fun ActivityScreen(alerts: List<AlertWithDeliveries>, onOpenAlert: (Long) -> Uni
     val shown = alerts.filter {
         it.alert.receivedAt >= since && it.matches(query) && when (filter) {
             Filter.ALL -> true
-            Filter.DELIVERED -> it.overall == DeliveryStatus.SENT && it.alert.kind != AlertKind.SUSPICIOUS
+            Filter.DELIVERED -> it.deliveries.isNotEmpty() && it.overall == DeliveryStatus.SENT
             Filter.WAITING -> it.overall == DeliveryStatus.PENDING || it.overall == DeliveryStatus.SENDING
             Filter.FAILED -> it.overall == DeliveryStatus.FAILED
             Filter.FLAGGED -> it.alert.kind == AlertKind.SUSPICIOUS
+            Filter.NOT_FORWARDED -> it.deliveries.isEmpty() && it.alert.kind != AlertKind.SUSPICIOUS
         }
     }
     val grouped = shown.groupBy { dayLabel(it.alert.receivedAt) }

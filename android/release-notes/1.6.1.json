@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minSupported": 0,
+  "notes": [
+    "Only money received is forwarded to staff. Unclear bank messages wait in Activity under Not forwarded",
+    "Bank of Abyssinia and CBE: the payer's name is now shown, and CBE shows your own account digits",
+    "Payer names are tidied, e.g. Abdulmejed Aberare"
+  ],
+  "notesAm": [
+    "ለሰራተኞች የሚተላለፈው ገቢ ገንዘብ ብቻ ነው። ግልጽ ያልሆኑ የባንክ መልዕክቶች በእንቅስቃሴ ውስጥ “አልተላለፈም” ስር ይቆያሉ",
+    "አቢሲኒያና ንግድ ባንክ፦ የከፋዩ ስም አሁን ይታያል፤ ንግድ ባንክ የእርስዎን ሂሳብ ቁጥር ያሳያል",
+    "የከፋዮች ስሞች በሥርዓት ይጻፋሉ፣ ለምሳሌ Abdulmejed Aberare"
+  ]
+}

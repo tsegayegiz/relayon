@@ -19,6 +19,11 @@ data class ParsedSms(
     val reference: String?,
     val account: String?,
     val ignore: Boolean = false,
+    /**
+     * An ID for this transaction even when the SMS has no reference to show staff: the reference,
+     * or CBE's receipt-link code. Used for duplicate checks and payment confirmation only.
+     */
+    val receiptCode: String? = null,
 )
 
 /**
@@ -88,6 +93,15 @@ object SmsParser {
     private val payerFrom = Regex(
         "\\bfrom\\s+([\\p{L}][\\p{L} .'-]{1,40}?)\\s*(?=\\(|,|\\bon\\s*:?\\s*\\d|\\bthrough\\b|\\bvia\\b|\\.\\s|\\.?$|\\s{2})", I,
     )
+    // CBE new style: "from account 1**3931 (Meskerem Zewdu Abebe) to your account 1**6087"
+    private val payerAccountParen = Regex("\\bfrom account\\s+[0-9*]+\\s*\\(\\s*([\\p{L}][\\p{L} .'-]{1,60}?)\\s*\\)", I)
+    // Bank of Abyssinia: "was credited with ETB 3,700.00 by Abduljawad Badahassen."
+    private val payerCreditedBy = Regex(
+        "\\bcredited with\\s+(?:ETB|Birr)\\s*[0-9,]+(?:\\.[0-9]{1,2})?\\s+by\\s+([\\p{L}][\\p{L} .'-]{1,40}?)\\s*(?=\\.\\s|\\.?$|,|\\s{2}|\\bon\\s)", I,
+    )
+    private val yourAccount = Regex("\\b(?:to|in|into)?\\s*your account\\s*(?:No\\.?\\s*:?\\s*)?['\"‘’]?([0-9]+\\*+[0-9]+)", I)
+    // CBE receipt link: https://mbreciept.cbe.com.et/v2-hfHCxOLV4CkjoyFSU3sD
+    private val cbeReceipt = Regex("mbreciept\\.cbe\\.com\\.et/([A-Za-z0-9_-]{8,})", I)
     private val payerMadeBy = Regex("\\bmade by\\s+([\\p{L}][\\p{L} .'-]{1,40}?)\\s+(?:through|via|on)\\b", I)
     private val phone = Regex("\\(\\s*((?:\\+?251|0)[0-9*]{6,12})\\s*\\)")
     // "Account 1****2468", "account 474041*******013", Dashen "account '5484******011'"
@@ -136,17 +150,21 @@ object SmsParser {
         var payer: String? = null
         var payerPhone: String? = null
         if (kind == AlertKind.CREDIT) {
-            val fromMatch = payerMadeBy.find(text) ?: payerFrom.find(text)
-            payer = fromMatch?.groupValues?.get(1)?.trim()?.trimEnd('.', ',', ' ')?.let { name ->
-                if (name.endsWith(" ") || name.isEmpty()) null else name
-            }?.takeUnless { n ->
-                n.contains("account", true) || n.contains("your", true) || n.any { it.isDigit() } || n.length < 2
-            }?.let { if (text.contains("$it.")) "$it." else it } // keep a trailing initial dot: "Elias Y."
+            val fromMatch = payerMadeBy.find(text) ?: payerAccountParen.find(text) ?: payerCreditedBy.find(text) ?: payerFrom.find(text)
+            payer = fromMatch?.groupValues?.get(1)?.trim()?.trimEnd('.', ',', ' ')?.takeUnless { n ->
+                n.isEmpty() || n.contains("account", true) || n.contains("your", true) || n.any { it.isDigit() } || n.length < 2
+            }?.let { name ->
+                // Keep the dot of a trailing initial ("Elias Y."), not the full stop after a whole name.
+                if (Regex("\\s\\p{L}$").containsMatchIn(name) && text.contains("$name.")) "$name." else name
+            }?.let(::tidyName)
             payerPhone = fromMatch?.let { m -> phone.find(text, m.range.first)?.takeIf { it.range.first - m.range.last < 6 } }
                 ?.groupValues?.get(1)
         }
 
-        val acct = account.find(text)?.groupValues?.get(1)?.substringAfterLast('*')?.takeLast(4)?.takeIf { it.isNotEmpty() }
+        // The receiving account: "to your account 1**6087" wins over the sender's "from account 1**3931".
+        val acct = (yourAccount.find(text) ?: account.find(text))?.groupValues?.get(1)
+            ?.substringAfterLast('*')?.takeLast(4)?.takeIf { it.isNotEmpty() }
+        val receiptCode = reference ?: cbeReceipt.find(text)?.groupValues?.get(1)?.uppercase()
 
         return ParsedSms(
             kind = kind,
@@ -156,7 +174,14 @@ object SmsParser {
             reference = reference,
             account = acct,
             ignore = ignore,
+            receiptCode = receiptCode,
         )
+    }
+
+    /** "ABdulmejed ABERARE" -> "Abdulmejed Aberare"; initials such as "Y." stay as they are. */
+    fun tidyName(name: String): String = name.split(' ').filter { it.isNotBlank() }.joinToString(" ") { w ->
+        if (w.length <= 2 && w.endsWith('.')) w.uppercase()
+        else w.lowercase().replaceFirstChar { it.titlecase() }.replace(Regex("([-'])(\\p{L})")) { it.groupValues[1] + it.groupValues[2].uppercase() }
     }
 
     /** Stable id of a transaction; two identical bank messages give the same value. */

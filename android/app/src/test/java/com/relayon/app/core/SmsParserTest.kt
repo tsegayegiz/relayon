@@ -174,6 +174,56 @@ class SmsParserTest {
         assertNull(p.payer)
     }
 
+    // The first client's three banks (real messages, 16 Dec 2026)
+
+    @Test fun abyssiniaCreditedBy() {
+        val p = credit(
+            "Dear Biruk, your account 1*44 was credited with ETB 3,700.00 by Abduljawad Badahassen. Available Balance: ETB 13,842.20.\n" +
+                "Receipt: https://cs.bankofabyssinia.com/slip/?trx=FT26350PZF9019814\nFeedback: https://cs.bankofabyssinia.com/cs/?trx=CFT26350PZF90\n" +
+                "Link your Fayda: https://cs.bankofabyssinia.com/fayda_connect \nFor help, call 8397 (24/7 Toll-Free). Bank of Abyssinia.",
+        )
+        assertEquals("3,700.00", p.amount)
+        assertEquals("Abduljawad Badahassen", p.payer)
+        assertEquals("FT26350PZF90", p.reference)
+        assertEquals("44", p.account)
+    }
+
+    @Test fun cbeReceivedFromAccountWithName() {
+        val p = credit(
+            "Dear Biruk Getye Beneberu You have received ETB 1.00 from account 1**3931 (Meskerem Zewdu Abebe) to your account 1**6087. " +
+                "Your current balance is ETB 1,789,470.09. Thanks for Banking with CBE. https://mbreciept.cbe.com.et/v2-hfHCxOLV4CkjoyFSU3sD  " +
+                "for feedback: https://forms.gle/kGNGQpG3mQCCk3iD6",
+        )
+        assertEquals("1.00", p.amount)
+        assertEquals("Meskerem Zewdu Abebe", p.payer)
+        assertEquals("6087", p.account) // the shop's account, not the sender's 3931
+        assertNull(p.reference) // nothing to show staff…
+        assertEquals("V2-HFHCXOLV4CKJOYFSU3SD", p.receiptCode) // …but the payment is still identifiable
+    }
+
+    @Test fun telebirrReceivedNameTidied() {
+        val p = credit(
+            "Dear Biruk \nYou have received ETB 4,500.00 from ABdulmejed Aberare(2519****5233)  on 16/12/2026 16:52:47. " +
+                "Your transaction number is DLG3NH3TUB. Your current E-Money Account balance is ETB 65,979.96.\nThank you for using telebirr\nEthio telecom",
+        )
+        assertEquals("4,500.00", p.amount)
+        assertEquals("Abdulmejed Aberare", p.payer)
+        assertEquals("2519****5233", p.payerPhone)
+        assertEquals("DLG3NH3TUB", p.reference)
+    }
+
+    @Test fun clientMessagesBecomeOneShortStaffSms() {
+        val alert = AlertEntity(
+            sender = "BOA", bankName = "Bank of Abyssinia", body = "", kind = AlertKind.CREDIT, amount = "3,700.00",
+            payer = "Abduljawad Badahassen", reference = "FT26350PZF90", receivedAt = 1_765_000_000_000, subscriptionId = -1,
+            fingerprint = "x", account = "44",
+        )
+        val text = Messages.staffSummary(alert, dayNumber = 1)
+        assertTrue(text.contains("From: Abduljawad Badahassen"))
+        assertTrue(text.contains("Via: BoA (acct ..44)"))
+        assertTrue(text.length <= 160)
+    }
+
     @Test fun promotionWithoutAmountIsIgnored() = ignored("Awash Bank: Open a savings account today and enjoy great benefits!")
 
     // --- Senders -----------------------------------------------------------------------------

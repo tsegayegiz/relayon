@@ -64,10 +64,17 @@ class RelayEngine(private val context: Context) {
         val alert = AlertEntity(
             sender = sender, bankName = bank.name, body = body, kind = parsed.kind,
             amount = parsed.amount, payer = parsed.payer, reference = parsed.reference, receivedAt = receivedAt,
-            subscriptionId = subscriptionId, fingerprint = SmsParser.fingerprint(sender, body, parsed.reference), isTest = isTest,
+            subscriptionId = subscriptionId, fingerprint = SmsParser.fingerprint(sender, body, parsed.receiptCode), isTest = isTest,
             payerPhone = parsed.payerPhone, account = parsed.account,
         )
-        val deliveries = buildList {
+        // Only money received goes to staff. A bank message whose direction can't be read is kept in
+        // Activity ("Not forwarded") unless the owner chose to forward unclear messages too.
+        val forward = when (parsed.kind) {
+            AlertKind.CREDIT -> true
+            AlertKind.DEBIT -> !s.incomingOnly
+            else -> s.forwardUnclear
+        }
+        val deliveries = if (!forward) emptyList() else buildList {
             if (s.smsEnabled) s.recipients.forEach { add(Channel.SMS to it) }
             if (s.telegramReady) add(Channel.TELEGRAM to s.chatId)
         }

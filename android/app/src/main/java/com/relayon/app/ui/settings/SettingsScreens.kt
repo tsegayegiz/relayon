@@ -7,6 +7,7 @@ import com.relayon.app.core.SimInfo
 import com.relayon.app.core.Sims
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.SimCard
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.CellTower
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.rounded.Summarize
@@ -186,6 +187,12 @@ fun SettingsScreen(settings: Settings, health: DeviceHealth, sims: List<SimInfo>
             RowItem(Icons.Rounded.AccountBalance, tr("Bank senders"), trf("{n} active", "n" to settings.banks.count { it.enabled }), onClick = { open("banks") })
             Divider()
             ToggleRow(Icons.AutoMirrored.Rounded.CallMade, tr("Incoming money only"), tr("Don't forward money you send or withdraw"), settings.incomingOnly, vm::setIncomingOnly)
+            Divider()
+            ToggleRow(
+                Icons.Rounded.HelpOutline, tr("Forward unclear bank messages"),
+                tr("Off: only money received goes to staff. Unclear messages wait in Activity"),
+                settings.forwardUnclear, vm::setForwardUnclear,
+            )
             Divider()
             ToggleRow(Icons.Rounded.Shield, tr("Warn about fake SMS"), tr("Only a warning on this phone. Never forwarded"), settings.warnSuspicious, vm::setWarnSuspicious)
             Divider()

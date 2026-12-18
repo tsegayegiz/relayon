@@ -150,7 +150,8 @@ object Gateway {
                 .apply {
                     alert.payer?.let { put("payerName", it.take(80)) }
                     alert.payerPhone?.let { put("payerPhone", it.take(20)) }
-                    alert.reference?.let { put("reference", it.take(40)) }
+                    // CBE's newer SMS has no FT number; its receipt-link code identifies the payment instead.
+                    (alert.reference ?: com.relayon.app.core.SmsParser.parse(alert.body).receiptCode)?.let { put("reference", it.take(40)) }
                     alert.account?.let { put("account", it.take(8)) }
                 },
         )

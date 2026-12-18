@@ -2,6 +2,14 @@
 
 All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 
+## [1.6.1] - 2026-12-18
+### Changed
+- Only money received is forwarded to staff and Telegram; bank messages whose direction can't be read stay in Activity ("Not forwarded"), with an optional switch to forward them
+- Payer names are tidied ("ABdulmejed" becomes "Abdulmejed")
+### Fixed
+- Bank of Abyssinia: payer after "credited with … by NAME"
+- CBE new style: payer from "from account 1**3931 (NAME)", the shop's own account digits ("to your account"), and the receipt-link code as the payment's ID
+
 ## [1.6.0] - 2026-12-14
 ### Added
 - Payment confirmation: the linked phone uploads each real bank payment (amount, payer, reference, account digits, time; never the balance) when switched on
@@ -64,6 +72,7 @@ All notable changes to Relayon. Versions follow `MAJOR.MINOR.PATCH`.
 ### Added
 - First release: bank SMS forwarded to staff by SMS and to Telegram, offline-first with retries, duplicate protection and boot recovery
 
+[1.6.1]: https://github.com/tsegayegiz/relayon/releases/tag/v1.6.1
 [1.6.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.6.0
 [1.5.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.5.0
 [1.4.0]: https://github.com/tsegayegiz/relayon/releases/tag/v1.4.0

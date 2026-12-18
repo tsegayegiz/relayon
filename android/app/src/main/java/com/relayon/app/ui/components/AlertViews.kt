@@ -88,6 +88,7 @@ fun AlertWithDeliveries.subline(): String = buildString {
     append(if (alert.kind == AlertKind.SUSPICIOUS) alert.sender else BankCatalog.shortName(alert.bankName))
     alert.payer?.let { append(" · ").append(it) }
     if (alert.isTest) append(" · ").append(tr("Test"))
+    if (deliveries.isEmpty() && alert.kind != AlertKind.SUSPICIOUS) append(" · ").append(tr("Not forwarded"))
 }
 
 @Composable

@@ -139,6 +139,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun markVersionSeen() = viewModelScope.launch { repo.setLastSeenVersion(com.relayon.app.BuildConfig.VERSION_CODE) }
 
+    fun setForwardUnclear(v: Boolean) = viewModelScope.launch { repo.setForwardUnclear(v) }
     fun setDailySummary(v: Boolean) = viewModelScope.launch { repo.setDailySummary(v) }
     fun setSummaryHour(v: Int) = viewModelScope.launch {
         repo.setSummaryHour(v)
