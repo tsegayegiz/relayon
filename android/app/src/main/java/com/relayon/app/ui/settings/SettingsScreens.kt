@@ -189,7 +189,7 @@ fun SettingsScreen(settings: Settings, health: DeviceHealth, sims: List<SimInfo>
             ToggleRow(Icons.AutoMirrored.Rounded.CallMade, tr("Incoming money only"), tr("Don't forward money you send or withdraw"), settings.incomingOnly, vm::setIncomingOnly)
             Divider()
             ToggleRow(
-                Icons.Rounded.HelpOutline, tr("Forward unclear bank messages"),
+                Icons.AutoMirrored.Rounded.HelpOutline, tr("Forward unclear bank messages"),
                 tr("Off: only money received goes to staff. Unclear messages wait in Activity"),
                 settings.forwardUnclear, vm::setForwardUnclear,
             )
